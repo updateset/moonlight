@@ -73,6 +73,8 @@ export interface Config {
     memberships: Membership;
     profiles: Profile;
     devices: Device;
+    'synced-calendars': SyncedCalendar;
+    events: Event;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -86,6 +88,8 @@ export interface Config {
     memberships: MembershipsSelect<false> | MembershipsSelect<true>;
     profiles: ProfilesSelect<false> | ProfilesSelect<true>;
     devices: DevicesSelect<false> | DevicesSelect<true>;
+    'synced-calendars': SyncedCalendarsSelect<false> | SyncedCalendarsSelect<true>;
+    events: EventsSelect<false> | EventsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -243,6 +247,42 @@ export interface Device {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "synced-calendars".
+ */
+export interface SyncedCalendar {
+  id: string;
+  household: string | Household;
+  provider: 'google' | 'apple' | 'outlook' | 'yahoo' | 'cozi' | 'readdle' | 'public-link' | 'other';
+  label: string;
+  publicLink?: string | null;
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: string;
+  household: string | Household;
+  title: string;
+  start: string;
+  end?: string | null;
+  allDay?: boolean | null;
+  location?: string | null;
+  color?: string | null;
+  notes?: string | null;
+  assignees?: (string | Profile)[] | null;
+  countdownEnabled?: boolean | null;
+  source?: ('local' | 'synced' | 'imported') | null;
+  externalId?: string | null;
+  syncedCalendar?: (string | null) | SyncedCalendar;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -288,6 +328,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'devices';
         value: string | Device;
+      } | null)
+    | ({
+        relationTo: 'synced-calendars';
+        value: string | SyncedCalendar;
+      } | null)
+    | ({
+        relationTo: 'events';
+        value: string | Event;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -426,6 +474,40 @@ export interface DevicesSelect<T extends boolean = true> {
         enabled?: T;
         idleMinutes?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "synced-calendars_select".
+ */
+export interface SyncedCalendarsSelect<T extends boolean = true> {
+  household?: T;
+  provider?: T;
+  label?: T;
+  publicLink?: T;
+  active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events_select".
+ */
+export interface EventsSelect<T extends boolean = true> {
+  household?: T;
+  title?: T;
+  start?: T;
+  end?: T;
+  allDay?: T;
+  location?: T;
+  color?: T;
+  notes?: T;
+  assignees?: T;
+  countdownEnabled?: T;
+  source?: T;
+  externalId?: T;
+  syncedCalendar?: T;
   updatedAt?: T;
   createdAt?: T;
 }
