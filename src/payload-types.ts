@@ -85,6 +85,8 @@ export interface Config {
     'meal-slots': MealSlot;
     'planned-meals': PlannedMeal;
     rewards: Reward;
+    albums: Album;
+    'io-jobs': IoJob;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -110,6 +112,8 @@ export interface Config {
     'meal-slots': MealSlotsSelect<false> | MealSlotsSelect<true>;
     'planned-meals': PlannedMealsSelect<false> | PlannedMealsSelect<true>;
     rewards: RewardsSelect<false> | RewardsSelect<true>;
+    albums: AlbumsSelect<false> | AlbumsSelect<true>;
+    'io-jobs': IoJobsSelect<false> | IoJobsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -180,7 +184,13 @@ export interface User {
  */
 export interface Media {
   id: string;
+  /**
+   * Optional for legacy uploads; required for household media.
+   */
+  household?: (string | null) | Household;
   alt: string;
+  caption?: string | null;
+  mediaKind?: ('photo' | 'video') | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -261,7 +271,20 @@ export interface Device {
   screensaver?: {
     enabled?: boolean | null;
     idleMinutes?: number | null;
+    albums?: (string | Album)[] | null;
   };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "albums".
+ */
+export interface Album {
+  id: string;
+  household: string | Household;
+  name: string;
+  items?: (string | Media)[] | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -475,6 +498,49 @@ export interface MealPlan {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "io-jobs".
+ */
+export interface IoJob {
+  id: string;
+  household: string | Household;
+  kind: 'calendar-sync' | 'email-ingest' | 'magic-import' | 'list-export' | 'instacart';
+  status: 'pending' | 'running' | 'succeeded' | 'failed' | 'undone';
+  request?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  result?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * IDs of entities created by this job (for undo).
+   */
+  createdRefs?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  undoToken?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -568,6 +634,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'rewards';
         value: string | Reward;
+      } | null)
+    | ({
+        relationTo: 'albums';
+        value: string | Album;
+      } | null)
+    | ({
+        relationTo: 'io-jobs';
+        value: string | IoJob;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -638,7 +712,10 @@ export interface UsersSelect<T extends boolean = true> {
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
+  household?: T;
   alt?: T;
+  caption?: T;
+  mediaKind?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -705,6 +782,7 @@ export interface DevicesSelect<T extends boolean = true> {
     | {
         enabled?: T;
         idleMinutes?: T;
+        albums?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -892,6 +970,32 @@ export interface RewardsSelect<T extends boolean = true> {
   name?: T;
   emoji?: T;
   starCost?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "albums_select".
+ */
+export interface AlbumsSelect<T extends boolean = true> {
+  household?: T;
+  name?: T;
+  items?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "io-jobs_select".
+ */
+export interface IoJobsSelect<T extends boolean = true> {
+  household?: T;
+  kind?: T;
+  status?: T;
+  request?: T;
+  result?: T;
+  createdRefs?: T;
+  undoToken?: T;
   updatedAt?: T;
   createdAt?: T;
 }

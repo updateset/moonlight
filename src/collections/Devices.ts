@@ -106,6 +106,23 @@ export const Devices: CollectionConfig = {
           max: 10,
           defaultValue: 5,
         },
+        {
+          name: 'albums',
+          type: 'relationship',
+          relationTo: 'albums',
+          hasMany: true,
+          filterOptions: ({ data }) => {
+            const householdId =
+              typeof data?.household === 'string'
+                ? data.household
+                : data?.household && typeof data.household === 'object' && 'id' in data.household
+                  ? data.household.id
+                  : undefined
+
+            if (!householdId) return true
+            return { household: { equals: householdId } }
+          },
+        },
       ],
     },
   ],

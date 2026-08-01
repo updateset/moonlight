@@ -23,6 +23,8 @@ import { MealPlans } from './collections/MealPlans'
 import { MealSlots } from './collections/MealSlots'
 import { PlannedMeals } from './collections/PlannedMeals'
 import { Rewards } from './collections/Rewards'
+import { Albums } from './collections/Albums'
+import { skylightIoPlugin } from './plugins/skylight-io'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -53,6 +55,7 @@ export default buildConfig({
     MealSlots,
     PlannedMeals,
     Rewards,
+    Albums,
   ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
@@ -68,5 +71,5 @@ export default buildConfig({
     push: true,
   }),
   sharp,
-  plugins: [],
+  plugins: [skylightIoPlugin()],
 })
