@@ -1,107 +1,134 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, useTransition } from 'react'
+import { useActionState } from 'react'
 
 import { loginAction, registerAction } from '@/lib/auth/actions'
 
-type AuthFormProps = {
-  mode: 'login' | 'register'
+type AuthFormMode = 'login' | 'register'
+
+type AuthFormState = {
+  error: string | null
 }
 
-export function AuthForm({ mode }: AuthFormProps) {
-  const [error, setError] = useState<string | null>(null)
-  const [isPending, startTransition] = useTransition()
+type AuthFormProps = {
+  mode: AuthFormMode
+  householdOnly?: boolean
+  sessionEmail?: string | null
+}
 
-  const isRegister = mode === 'register'
+const INITIAL_STATE: AuthFormState = { error: null }
 
-  const title = isRegister ? 'Create your household' : 'Welcome back'
-  const submitLabel = isRegister ? 'Create account' : 'Sign in'
-  const alternateHref = isRegister ? '/login' : '/register'
-  const alternateLabel = isRegister
-    ? 'Already have an account? Sign in'
-    : 'Need an account? Register'
+export function AuthForm({
+  mode,
+  householdOnly = false,
+  sessionEmail = null,
+}: AuthFormProps) {
+  const showHouseholdOnly = mode === 'register' && householdOnly
+
+  const [state, formAction, isPending] = useActionState(
+    async (_previousState: AuthFormState, formData: FormData) => {
+      if (mode === 'login') {
+        const result = await loginAction({
+          email: String(formData.get('email') ?? ''),
+          password: String(formData.get('password') ?? ''),
+        })
+
+        return { error: result?.error ?? null }
+      }
+
+      const result = await registerAction({
+        email: String(formData.get('email') ?? ''),
+        password: String(formData.get('password') ?? ''),
+        householdName: String(formData.get('householdName') ?? ''),
+      })
+
+      return { error: result?.error ?? null }
+    },
+    INITIAL_STATE,
+  )
+
+  const heading =
+    mode === 'login'
+      ? 'Sign in'
+      : showHouseholdOnly
+        ? 'Create your household'
+        : 'Create your account'
 
   return (
-    <div className="auth-card">
+    <section className="auth-card">
       <div className="auth-card__heading">
-        <h2>{title}</h2>
+        <h2>{heading}</h2>
       </div>
 
-      <form
-        className="auth-form"
-        onSubmit={(event) => {
-          event.preventDefault()
-          const formData = new FormData(event.currentTarget)
-          const email = String(formData.get('email') ?? '')
-          const password = String(formData.get('password') ?? '')
-          const householdName = String(formData.get('householdName') ?? '')
+      <form action={formAction} className="auth-form">
+        {mode === 'login' || !showHouseholdOnly ? (
+          <>
+            <div className="auth-form__field">
+              <label htmlFor="auth-email">Email</label>
+              <input
+                id="auth-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+              />
+            </div>
 
-          startTransition(async () => {
-            setError(null)
+            <div className="auth-form__field">
+              <label htmlFor="auth-password">Password</label>
+              <input
+                id="auth-password"
+                name="password"
+                type="password"
+                autoComplete={
+                  mode === 'login' ? 'current-password' : 'new-password'
+                }
+                required
+              />
+            </div>
+          </>
+        ) : null}
 
-            const result = isRegister
-              ? await registerAction({ email, password, householdName })
-              : await loginAction({ email, password })
+        {showHouseholdOnly && sessionEmail ? <p>Signed in as {sessionEmail}</p> : null}
 
-            if (result?.error) {
-              setError(result.error)
-            }
-          })
-        }}
-      >
-        <div className="auth-form__field">
-          <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            disabled={isPending}
-          />
-        </div>
-
-        <div className="auth-form__field">
-          <label htmlFor="password">Password</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete={isRegister ? 'new-password' : 'current-password'}
-            required
-            disabled={isPending}
-          />
-        </div>
-
-        {isRegister ? (
+        {mode === 'register' ? (
           <div className="auth-form__field">
-            <label htmlFor="householdName">Household</label>
+            <label htmlFor="auth-household">Household</label>
             <input
-              id="householdName"
+              id="auth-household"
               name="householdName"
               type="text"
               autoComplete="organization"
               required
-              disabled={isPending}
             />
           </div>
         ) : null}
 
-        {error ? (
-          <p className="auth-form__error" role="alert">
-            {error}
-          </p>
-        ) : null}
+        {state.error ? <p className="auth-form__error">{state.error}</p> : null}
 
-        <button type="submit" className="auth-form__submit" disabled={isPending}>
-          {isPending ? 'Please wait...' : submitLabel}
+        <button className="auth-form__submit" type="submit" disabled={isPending}>
+          {mode === 'login'
+            ? 'Sign in'
+            : showHouseholdOnly
+              ? 'Continue'
+              : 'Create account'}
         </button>
       </form>
 
-      <p className="auth-card__alternate">
-        <Link href={alternateHref}>{alternateLabel}</Link>
-      </p>
-    </div>
+      {!showHouseholdOnly ? (
+        <p className="auth-card__alternate">
+          {mode === 'login' ? (
+            <>
+              Need an account? <Link href="/register">Register</Link>
+            </>
+          ) : (
+            <>
+              Already have an account? <Link href="/login">Log in</Link>
+            </>
+          )}
+        </p>
+      ) : null}
+    </section>
   )
 }

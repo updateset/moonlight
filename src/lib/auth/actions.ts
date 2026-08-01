@@ -86,10 +86,6 @@ export async function registerAction({
     return { error: 'Household is required.' }
   }
 
-  if (!password) {
-    return { error: 'Password is required.' }
-  }
-
   try {
     const payload = await getPayload({ config })
     const sessionUser = await getSessionUser()
@@ -111,6 +107,10 @@ export async function registerAction({
 
     if (!normalizedEmail) {
       return { error: 'Email is required.' }
+    }
+
+    if (!password) {
+      return { error: 'Password is required.' }
     }
 
     await payload.create({
