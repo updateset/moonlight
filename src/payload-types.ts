@@ -220,7 +220,7 @@ export interface Household {
 export interface Membership {
   id: string;
   household: string | Household;
-  user: string | User;
+  user?: (string | null) | User;
   role: 'owner' | 'member';
   inviteStatus?: ('pending' | 'accepted') | null;
   inviteToken?: string | null;
