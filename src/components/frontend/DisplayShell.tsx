@@ -7,6 +7,7 @@ type DisplayShellProps = {
   householdName?: string
   profiles?: DisplayProfile[]
   hideProfiles?: boolean
+  isOwner?: boolean
   children: React.ReactNode
 }
 
@@ -14,6 +15,7 @@ export function DisplayShell({
   householdName,
   profiles,
   hideProfiles = false,
+  isOwner = false,
   children,
 }: DisplayShellProps) {
   const title = householdName?.trim() || 'Skylight'
@@ -33,7 +35,7 @@ export function DisplayShell({
           </div>
           <div className="display-shell__header-actions">
             <p className="display-shell__date">{dateLabel}</p>
-            <SettingsMenu />
+            <SettingsMenu showRewardsCatalog={isOwner} />
           </div>
         </header>
         {profiles && profiles.length > 0 && !hideProfiles ? (
