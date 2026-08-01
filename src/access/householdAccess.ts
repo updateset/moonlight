@@ -21,14 +21,12 @@ export const authenticated: Access = ({ req }) => Boolean(req.user)
 export const householdsAccess: Access = async ({ req }) => {
   if (!req.user) return false
   const ids = await householdIdsForUser(req)
-  if (ids.length === 0) return false
   return { id: { in: ids } }
 }
 
 export const householdContentAccess: Access = async ({ req }) => {
   if (!req.user) return false
   const ids = await householdIdsForUser(req)
-  if (ids.length === 0) return false
   return { household: { in: ids } }
 }
 
