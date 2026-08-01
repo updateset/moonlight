@@ -75,6 +75,9 @@ export interface Config {
     devices: Device;
     'synced-calendars': SyncedCalendar;
     events: Event;
+    tasks: Task;
+    'task-completions': TaskCompletion;
+    'star-ledger': StarLedger;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -90,6 +93,9 @@ export interface Config {
     devices: DevicesSelect<false> | DevicesSelect<true>;
     'synced-calendars': SyncedCalendarsSelect<false> | SyncedCalendarsSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
+    tasks: TasksSelect<false> | TasksSelect<true>;
+    'task-completions': TaskCompletionsSelect<false> | TaskCompletionsSelect<true>;
+    'star-ledger': StarLedgerSelect<false> | StarLedgerSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -283,6 +289,66 @@ export interface Event {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tasks".
+ */
+export interface Task {
+  id: string;
+  household: string | Household;
+  kind: 'chore' | 'routine';
+  title: string;
+  emoji?: string | null;
+  description?: string | null;
+  color?: string | null;
+  /**
+   * Leave empty on chores for Up for Grabs.
+   */
+  assignees?: (string | Profile)[] | null;
+  recurrence?: {
+    frequency?: ('none' | 'daily' | 'weekly' | 'monthly') | null;
+    interval?: number | null;
+    endDate?: string | null;
+  };
+  dueDate?: string | null;
+  /**
+   * Optional due time (e.g. 17:00).
+   */
+  dueTime?: string | null;
+  timeOfDay?: ('morning' | 'afternoon' | 'evening') | null;
+  habitTracking?: boolean | null;
+  starValue?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "task-completions".
+ */
+export interface TaskCompletion {
+  id: string;
+  household: string | Household;
+  task: string | Task;
+  profile: string | Profile;
+  date: string;
+  status: 'complete' | 'skipped' | 'incomplete';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "star-ledger".
+ */
+export interface StarLedger {
+  id: string;
+  household: string | Household;
+  profile: string | Profile;
+  delta: number;
+  reason?: string | null;
+  taskCompletion?: (string | null) | TaskCompletion;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -336,6 +402,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'events';
         value: string | Event;
+      } | null)
+    | ({
+        relationTo: 'tasks';
+        value: string | Task;
+      } | null)
+    | ({
+        relationTo: 'task-completions';
+        value: string | TaskCompletion;
+      } | null)
+    | ({
+        relationTo: 'star-ledger';
+        value: string | StarLedger;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -508,6 +586,59 @@ export interface EventsSelect<T extends boolean = true> {
   source?: T;
   externalId?: T;
   syncedCalendar?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tasks_select".
+ */
+export interface TasksSelect<T extends boolean = true> {
+  household?: T;
+  kind?: T;
+  title?: T;
+  emoji?: T;
+  description?: T;
+  color?: T;
+  assignees?: T;
+  recurrence?:
+    | T
+    | {
+        frequency?: T;
+        interval?: T;
+        endDate?: T;
+      };
+  dueDate?: T;
+  dueTime?: T;
+  timeOfDay?: T;
+  habitTracking?: T;
+  starValue?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "task-completions_select".
+ */
+export interface TaskCompletionsSelect<T extends boolean = true> {
+  household?: T;
+  task?: T;
+  profile?: T;
+  date?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "star-ledger_select".
+ */
+export interface StarLedgerSelect<T extends boolean = true> {
+  household?: T;
+  profile?: T;
+  delta?: T;
+  reason?: T;
+  taskCompletion?: T;
   updatedAt?: T;
   createdAt?: T;
 }

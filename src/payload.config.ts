@@ -13,6 +13,9 @@ import { Profiles } from './collections/Profiles'
 import { Devices } from './collections/Devices'
 import { SyncedCalendars } from './collections/SyncedCalendars'
 import { Events } from './collections/Events'
+import { Tasks } from './collections/Tasks'
+import { TaskCompletions } from './collections/TaskCompletions'
+import { StarLedger } from './collections/StarLedger'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -33,6 +36,9 @@ export default buildConfig({
     Devices,
     SyncedCalendars,
     Events,
+    Tasks,
+    TaskCompletions,
+    StarLedger,
   ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
