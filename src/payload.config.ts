@@ -7,6 +7,8 @@ import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import { Households } from './collections/Households'
+import { Memberships } from './collections/Memberships'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -18,7 +20,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media],
+  collections: [Users, Media, Households, Memberships],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
@@ -28,6 +30,9 @@ export default buildConfig({
     client: {
       url: process.env.DATABASE_URL || '',
     },
+    blocksAsJSON: true,
+    idType: 'uuid',
+    push: true,
   }),
   sharp,
   plugins: [],
