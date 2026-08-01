@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { CalendarApp } from '@/components/frontend/CalendarApp'
 import { RewardsApp } from '@/components/frontend/RewardsApp'
@@ -37,6 +37,42 @@ export function HomeShell({
   const handleRequestCreateTask = () => {
     setMode('tasks')
     setTaskCreateNonce((current) => current + 1)
+  }
+
+  let modeContent: ReactNode
+  switch (mode) {
+    case 'calendar':
+      modeContent = (
+        <CalendarApp
+          profiles={profiles}
+          initialEvents={initialEvents}
+          onRequestCreateTask={handleRequestCreateTask}
+        />
+      )
+      break
+    case 'tasks':
+      modeContent = (
+        <TasksApp
+          profiles={profiles}
+          initialTasks={initialTasks}
+          initialCompletions={initialCompletions}
+          createNonce={taskCreateNonce}
+        />
+      )
+      break
+    case 'rewards':
+      modeContent = (
+        <RewardsApp
+          profiles={profiles}
+          initialRewards={initialRewards}
+          isOwner={isOwner}
+        />
+      )
+      break
+    default: {
+      const _exhaustive: never = mode
+      modeContent = _exhaustive
+    }
   }
 
   return (
@@ -77,26 +113,7 @@ export function HomeShell({
         </button>
       </div>
 
-      {mode === 'calendar' ? (
-        <CalendarApp
-          profiles={profiles}
-          initialEvents={initialEvents}
-          onRequestCreateTask={handleRequestCreateTask}
-        />
-      ) : mode === 'tasks' ? (
-        <TasksApp
-          profiles={profiles}
-          initialTasks={initialTasks}
-          initialCompletions={initialCompletions}
-          createNonce={taskCreateNonce}
-        />
-      ) : (
-        <RewardsApp
-          profiles={profiles}
-          initialRewards={initialRewards}
-          isOwner={isOwner}
-        />
-      )}
+      {modeContent}
     </div>
   )
 }
