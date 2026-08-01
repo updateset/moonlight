@@ -136,8 +136,11 @@ export async function registerAction({
   const normalizedEmail = email.trim().toLowerCase()
   const trimmedHouseholdName = householdName.trim()
   const nextPath = safeNextPath(next)
+  const isInviteFlow = nextPath?.startsWith('/invite/') ?? false
 
-  if (!trimmedHouseholdName) {
+  // Invite joins create their household membership by accepting the invite,
+  // so a household name is neither required nor onboarded here.
+  if (!isInviteFlow && !trimmedHouseholdName) {
     return { error: 'Household is required.' }
   }
 
@@ -149,6 +152,10 @@ export async function registerAction({
       const membership = await getActiveHousehold(sessionUser)
       if (membership) {
         redirect(nextPath ?? '/')
+      }
+
+      if (isInviteFlow) {
+        redirect(nextPath as string)
       }
 
       await runOnboard({
@@ -187,6 +194,10 @@ export async function registerAction({
     const loggedInUser = loginResult.user as User | undefined
     if (!loggedInUser) {
       return { error: 'Unable to log in after registration.' }
+    }
+
+    if (isInviteFlow) {
+      redirect(nextPath as string)
     }
 
     await runOnboard({
@@ -322,7 +333,7 @@ export async function createProfileAction(
         household: active.household.id,
         name,
         color,
-        emoji: emoji || undefined,
+        emoji: emoji || null,
       },
       user,
       overrideAccess: false,
@@ -365,7 +376,7 @@ export async function updateProfileAction(
       data: {
         name,
         color,
-        emoji: emoji || undefined,
+        emoji: emoji || null,
       },
       user,
       overrideAccess: false,

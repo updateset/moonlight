@@ -29,6 +29,8 @@ export function AuthForm({
   const showHouseholdOnly = mode === 'register' && householdOnly
   const safeNextPath =
     nextPath && nextPath.startsWith('/') && !nextPath.startsWith('//') ? nextPath : null
+  const isInviteFlow = safeNextPath?.startsWith('/invite/') ?? false
+  const showHouseholdField = mode === 'register' && !isInviteFlow
   const nextQuery =
     safeNextPath ? `?${new URLSearchParams({ next: safeNextPath }).toString()}` : ''
 
@@ -101,7 +103,7 @@ export function AuthForm({
 
         {showHouseholdOnly && sessionEmail ? <p>Signed in as {sessionEmail}</p> : null}
 
-        {mode === 'register' ? (
+        {showHouseholdField ? (
           <div className="auth-form__field">
             <label htmlFor="auth-household">Household</label>
             <input
