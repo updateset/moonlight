@@ -217,7 +217,22 @@ main {
   background: #fff;
 }
 
+.auth-form__field select {
+  width: 100%;
+  border: 1px solid #b9cadf;
+  border-radius: 0.55rem;
+  padding: 0.6rem 0.7rem;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+}
+
 .auth-form__field input:focus {
+  outline: 2px solid #7aa5d8;
+  outline-offset: 1px;
+}
+
+.auth-form__field select:focus {
   outline: 2px solid #7aa5d8;
   outline-offset: 1px;
 }
@@ -256,6 +271,78 @@ main {
   text-decoration: underline;
 }
 
+.onboard-profiles-card {
+  width: min(44rem, 100%);
+  margin: 0 auto;
+  padding: clamp(1rem, 2.2vw, 1.5rem);
+  border-radius: 0.85rem;
+  border: 1px solid var(--stage-line);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 24px rgba(15, 28, 47, 0.08);
+}
+
+.onboard-profiles-card__heading h2 {
+  margin: 0;
+  font-family: 'Sora', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.onboard-profiles-card__heading p {
+  margin: 0.5rem 0 0;
+  color: var(--text-muted);
+}
+
+.onboard-profiles-form {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.onboard-profiles-form__rows {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.onboard-profiles-row {
+  display: grid;
+  grid-template-columns: minmax(12rem, 2fr) minmax(8rem, 1fr) minmax(9rem, 1fr);
+  gap: 0.65rem;
+}
+
+.onboard-profiles-form__add {
+  width: fit-content;
+  border: 1px solid #b9cadf;
+  border-radius: 0.55rem;
+  background: #fff;
+  color: #234f89;
+  font: inherit;
+  font-weight: 600;
+  padding: 0.5rem 0.7rem;
+  cursor: pointer;
+}
+
+.onboard-profiles-form__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.onboard-profiles-form__skip {
+  border: 0;
+  border-radius: 0.6rem;
+  padding: 0.65rem 0.8rem;
+  font: inherit;
+  font-weight: 700;
+  color: #234f89;
+  background: #dce8f7;
+  cursor: pointer;
+}
+
+.onboard-profiles-form__skip:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
 @media (max-width: 860px) {
   .display-shell {
     min-height: 100dvh;
@@ -271,5 +358,9 @@ main {
 
   .display-shell__stage {
     background-size: 100% 4rem, 4.75rem 100%, auto;
+  }
+
+  .onboard-profiles-row {
+    grid-template-columns: 1fr;
   }
 }

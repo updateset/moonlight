@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 import { getPayload } from 'payload'
 
 import { runOnboard } from '@/endpoints/onboard'
+import { COLOR_OPTIONS } from '@/fields/color'
 import { getActiveHousehold, getSessionUser } from '@/lib/auth/session'
 import type { User } from '@/payload-types'
 
@@ -165,4 +166,75 @@ export async function logoutAction(): Promise<AuthActionError | void> {
       error: messageFromError(error, 'Unable to log out. Please try again.'),
     }
   }
+}
+
+export async function createOnboardingProfilesAction(
+  formData: FormData,
+): Promise<AuthActionError | void> {
+  const user = await getSessionUser()
+  if (!user) {
+    redirect('/login')
+  }
+
+  const active = await getActiveHousehold(user)
+  if (!active) {
+    redirect('/register')
+  }
+
+  const formHousehold = String(formData.get('household') ?? '')
+  if (formHousehold && formHousehold !== active.household.id) {
+    return { error: 'Household mismatch. Refresh and try again.' }
+  }
+
+  const names = formData.getAll('name').map((value) => String(value ?? '').trim())
+  const colors = formData.getAll('color').map((value) => String(value ?? '').trim())
+  const emojis = formData.getAll('emoji').map((value) => String(value ?? '').trim())
+
+  const rows = names
+    .map((name, index) => ({
+      name,
+      color: colors[index] ?? '',
+      emoji: emojis[index] ?? '',
+    }))
+    .filter((row) => row.name.length > 0)
+
+  if (rows.length === 0) {
+    return { error: 'Add at least one profile name to continue.' }
+  }
+
+  const payload = await getPayload({ config })
+  for (const [index, row] of rows.entries()) {
+    const color = COLOR_OPTIONS.includes(row.color as (typeof COLOR_OPTIONS)[number])
+      ? row.color
+      : COLOR_OPTIONS[0]
+
+    await payload.create({
+      collection: 'profiles',
+      data: {
+        household: active.household.id,
+        name: row.name,
+        color,
+        emoji: row.emoji || undefined,
+        user: index === 0 ? user.id : undefined,
+      },
+      user,
+      overrideAccess: false,
+    })
+  }
+
+  redirect('/')
+}
+
+export async function skipProfilesAction(): Promise<void> {
+  const user = await getSessionUser()
+  if (!user) {
+    redirect('/login')
+  }
+
+  const active = await getActiveHousehold(user)
+  if (!active) {
+    redirect('/register')
+  }
+
+  redirect('/')
 }
