@@ -71,6 +71,8 @@ export interface Config {
     media: Media;
     households: Household;
     memberships: Membership;
+    profiles: Profile;
+    devices: Device;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -82,6 +84,8 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     households: HouseholdsSelect<false> | HouseholdsSelect<true>;
     memberships: MembershipsSelect<false> | MembershipsSelect<true>;
+    profiles: ProfilesSelect<false> | ProfilesSelect<true>;
+    devices: DevicesSelect<false> | DevicesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -191,6 +195,54 @@ export interface Membership {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "profiles".
+ */
+export interface Profile {
+  id: string;
+  household: string | Household;
+  name: string;
+  color?: string | null;
+  emoji?: string | null;
+  user?: (string | null) | User;
+  /**
+   * Cached balance; source of truth is star-ledger.
+   */
+  starBalance?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "devices".
+ */
+export interface Device {
+  id: string;
+  household: string | Household;
+  name: string;
+  uniqueEmail?: string | null;
+  timezone?: string | null;
+  /**
+   * Used for weather forecasts.
+   */
+  location?: string | null;
+  /**
+   * Local time when the display sleeps (e.g. 21:00).
+   */
+  sleepTime?: string | null;
+  /**
+   * Local time when the display wakes (e.g. 07:00).
+   */
+  wakeTime?: string | null;
+  parentalLock?: boolean | null;
+  screensaver?: {
+    enabled?: boolean | null;
+    idleMinutes?: number | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -228,6 +280,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'memberships';
         value: string | Membership;
+      } | null)
+    | ({
+        relationTo: 'profiles';
+        value: string | Profile;
+      } | null)
+    | ({
+        relationTo: 'devices';
+        value: string | Device;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -330,6 +390,42 @@ export interface MembershipsSelect<T extends boolean = true> {
   role?: T;
   inviteStatus?: T;
   inviteToken?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "profiles_select".
+ */
+export interface ProfilesSelect<T extends boolean = true> {
+  household?: T;
+  name?: T;
+  color?: T;
+  emoji?: T;
+  user?: T;
+  starBalance?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "devices_select".
+ */
+export interface DevicesSelect<T extends boolean = true> {
+  household?: T;
+  name?: T;
+  uniqueEmail?: T;
+  timezone?: T;
+  location?: T;
+  sleepTime?: T;
+  wakeTime?: T;
+  parentalLock?: T;
+  screensaver?:
+    | T
+    | {
+        enabled?: T;
+        idleMinutes?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
