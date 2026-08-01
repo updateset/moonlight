@@ -5,7 +5,12 @@ async function householdIdsForUser(req: PayloadRequest): Promise<string[]> {
 
   const { docs } = await req.payload.find({
     collection: 'memberships',
-    where: { user: { equals: req.user.id } },
+    where: {
+      and: [
+        { user: { equals: req.user.id } },
+        { inviteStatus: { equals: 'accepted' } },
+      ],
+    },
     depth: 0,
     limit: 200,
     overrideAccess: true,
