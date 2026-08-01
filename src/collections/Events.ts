@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { authenticated, householdContentAccess } from '../access/householdAccess'
 import { colorField } from '../fields/color'
 import { householdField } from '../fields/household'
+import { householdCreateGuard } from '../hooks/householdCreateGuard'
 
 export const Events: CollectionConfig = {
   slug: 'events',
@@ -15,6 +16,9 @@ export const Events: CollectionConfig = {
     read: householdContentAccess,
     update: householdContentAccess,
     delete: householdContentAccess,
+  },
+  hooks: {
+    beforeChange: [householdCreateGuard],
   },
   fields: [
     householdField(),

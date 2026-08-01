@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { authenticated, householdContentAccess } from '../access/householdAccess'
 import { householdField } from '../fields/household'
+import { householdCreateGuard } from '../hooks/householdCreateGuard'
 
 export const MealSlots: CollectionConfig = {
   slug: 'meal-slots',
@@ -14,6 +15,9 @@ export const MealSlots: CollectionConfig = {
     read: householdContentAccess,
     update: householdContentAccess,
     delete: householdContentAccess,
+  },
+  hooks: {
+    beforeChange: [householdCreateGuard],
   },
   fields: [
     householdField(),

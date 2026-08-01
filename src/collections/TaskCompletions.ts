@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { authenticated, householdContentAccess } from '../access/householdAccess'
 import { householdField } from '../fields/household'
+import { householdCreateGuard } from '../hooks/householdCreateGuard'
 
 function relationId(value: unknown): string | undefined {
   if (typeof value === 'string') return value
@@ -24,6 +25,7 @@ export const TaskCompletions: CollectionConfig = {
     delete: householdContentAccess,
   },
   hooks: {
+    beforeChange: [householdCreateGuard],
     afterChange: [
       async ({ doc, previousDoc, operation, req, context }) => {
         if (context?.skipStarLedger) return

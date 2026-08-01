@@ -101,4 +101,55 @@ describe('phase 0 onboard foundations', () => {
 
     expect(found.docs).toHaveLength(0)
   })
+
+  it('rejects create when user is not a member of target household', async () => {
+    const stamp = Date.now()
+    const userA = await payload.create({
+      collection: 'users',
+      data: { email: `guard-a-${stamp}@test.com`, password: 'testtest' },
+    })
+    const userB = await payload.create({
+      collection: 'users',
+      data: { email: `guard-b-${stamp}@test.com`, password: 'testtest' },
+    })
+    const houseA = await payload.create({
+      collection: 'households',
+      data: { name: 'A' },
+      overrideAccess: true,
+    })
+    const houseB = await payload.create({
+      collection: 'households',
+      data: { name: 'B' },
+      overrideAccess: true,
+    })
+    await payload.create({
+      collection: 'memberships',
+      data: {
+        household: houseA.id,
+        user: userA.id,
+        role: 'owner',
+        inviteStatus: 'accepted',
+      },
+      overrideAccess: true,
+    })
+    await payload.create({
+      collection: 'memberships',
+      data: {
+        household: houseB.id,
+        user: userB.id,
+        role: 'owner',
+        inviteStatus: 'accepted',
+      },
+      overrideAccess: true,
+    })
+
+    await expect(
+      payload.create({
+        collection: 'profiles',
+        data: { household: houseB.id, name: 'Nope' },
+        user: userA,
+        overrideAccess: false,
+      }),
+    ).rejects.toThrow()
+  })
 })
