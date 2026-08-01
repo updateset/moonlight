@@ -87,6 +87,7 @@ export async function runOnboard({
     },
     overrideAccess: true,
     req,
+    context: { skipHouseholdGuard: true },
   })
 
   const emailLocal = randomBytes(8).toString('hex')

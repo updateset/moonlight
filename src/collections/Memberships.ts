@@ -2,6 +2,8 @@ import type { CollectionConfig } from 'payload'
 
 import { authenticated, membershipsAccess } from '../access/householdAccess'
 import { householdField } from '../fields/household'
+import { membershipCreateGuard } from '../hooks/membershipCreateGuard'
+import type { Membership } from '@/payload-types'
 
 export const Memberships: CollectionConfig = {
   slug: 'memberships',
@@ -14,6 +16,9 @@ export const Memberships: CollectionConfig = {
     update: membershipsAccess,
     delete: membershipsAccess,
   },
+  hooks: {
+    beforeChange: [membershipCreateGuard],
+  },
   fields: [
     householdField(),
     {
@@ -22,7 +27,7 @@ export const Memberships: CollectionConfig = {
       relationTo: 'users',
       required: false,
       index: true,
-      validate: (value, { data }) => {
+      validate: (value: unknown, { data }: { data?: Partial<Membership> }) => {
         const status = data?.inviteStatus ?? 'accepted'
         if (status === 'accepted' && !value) {
           return 'Accepted memberships require a user'

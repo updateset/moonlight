@@ -128,7 +128,8 @@ describe('phase 0 onboard foundations', () => {
 
     const profile = await payload.create({
       collection: 'profiles',
-      data: { name: 'Auto Kid' },
+      // household intentionally omitted to verify auto-set from sole membership
+      data: { name: 'Auto Kid' } as { name: string; household: string },
       user,
       overrideAccess: false,
     })
@@ -246,8 +247,9 @@ describe('phase 0 onboard foundations', () => {
     expect(result.household.name).toBe(`Family ${stamp}`)
     expect(result.membership.role).toBe('owner')
     expect(result.membership.inviteStatus).toBe('accepted')
-    expect(result.device.household).toBeTruthy()
-    expect(result.device.uniqueEmail).toMatch(/@/)
+    expect(result.device).not.toBeNull()
+    expect(result.device?.household).toBeTruthy()
+    expect(result.device?.uniqueEmail).toMatch(/@/)
   })
 
   it('onboard is idempotent for existing members', async () => {
@@ -268,6 +270,38 @@ describe('phase 0 onboard foundations', () => {
       householdName: `Twice ${stamp}`,
     })
     expect(second.household.id).toBe(first.household.id)
+  })
+
+  it('rejects membership create into a household the requester does not own', async () => {
+    const stamp = Date.now()
+    const userA = await payload.create({
+      collection: 'users',
+      data: { email: `mem-guard-a-${stamp}@test.com`, password: 'testtest' },
+    })
+    const userB = await payload.create({
+      collection: 'users',
+      data: { email: `mem-guard-b-${stamp}@test.com`, password: 'testtest' },
+    })
+    const { runOnboard } = await import('@/endpoints/onboard')
+    const { household: householdA } = await runOnboard({
+      payload,
+      user: userA,
+      householdName: `Owned ${stamp}`,
+    })
+
+    await expect(
+      payload.create({
+        collection: 'memberships',
+        data: {
+          household: householdA.id,
+          user: userB.id,
+          role: 'member',
+          inviteStatus: 'accepted',
+        },
+        user: userB,
+        overrideAccess: false,
+      }),
+    ).rejects.toThrow()
   })
 
   it('accepts invite token by binding user', async () => {

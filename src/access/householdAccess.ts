@@ -1,4 +1,4 @@
-import type { Access, PayloadRequest } from 'payload'
+import type { Access, PayloadRequest, Where } from 'payload'
 
 async function householdIdsForUser(req: PayloadRequest): Promise<string[]> {
   if (!req.user) return []
@@ -39,9 +39,9 @@ export const membershipsAccess: Access = async ({ req }) => {
   if (!req.user) return false
   const ids = await householdIdsForUser(req)
   if (ids.length === 0) {
-    return { user: { equals: req.user.id } }
+    return { user: { equals: req.user.id } } as Where
   }
   return {
     or: [{ user: { equals: req.user.id } }, { household: { in: ids } }],
-  }
+  } as Where
 }
