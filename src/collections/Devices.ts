@@ -3,6 +3,14 @@ import type { CollectionConfig } from 'payload'
 import { authenticated, householdContentAccess } from '../access/householdAccess'
 import { householdField } from '../fields/household'
 
+function relationId(value: unknown): string | undefined {
+  if (typeof value === 'string') return value
+  if (value && typeof value === 'object' && 'id' in value) {
+    return String((value as { id: string | number }).id)
+  }
+  return undefined
+}
+
 export const Devices: CollectionConfig = {
   slug: 'devices',
   admin: {
@@ -18,22 +26,12 @@ export const Devices: CollectionConfig = {
   hooks: {
     beforeValidate: [
       async ({ data, operation, req, originalDoc }) => {
-        if (operation !== 'create' && operation !== 'update') return data
+        if (operation !== 'create') return data
 
         const householdId =
-          typeof data?.household === 'string'
-            ? data.household
-            : data?.household && typeof data.household === 'object' && 'id' in data.household
-              ? String(data.household.id)
-              : typeof originalDoc?.household === 'string'
-                ? originalDoc.household
-                : originalDoc?.household &&
-                    typeof originalDoc.household === 'object' &&
-                    'id' in originalDoc.household
-                  ? String(originalDoc.household.id)
-                  : undefined
+          relationId(data?.household) ?? relationId(originalDoc?.household)
 
-        if (!householdId || operation !== 'create') return data
+        if (!householdId) return data
 
         const existing = await req.payload.count({
           collection: 'devices',
