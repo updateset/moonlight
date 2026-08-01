@@ -9,6 +9,14 @@ export function toDateKey(d: Date): string {
   return `${y}-${m}-${day}`
 }
 
+export function dateKeyFromStored(value: string): string {
+  const datePart = value.slice(0, 10)
+  if (/^\d{4}-\d{2}-\d{2}$/.test(datePart)) {
+    return datePart
+  }
+  return toDateKey(new Date(value))
+}
+
 function parseDateKey(key: string): Date {
   const [y, m, d] = key.split('-').map(Number)
   return new Date(y, m - 1, d)
