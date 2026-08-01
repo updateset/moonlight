@@ -91,7 +91,6 @@ main {
 }
 
 .display-shell__profiles {
-  min-height: 2.4rem;
   display: flex;
   gap: 0.55rem;
   align-items: center;

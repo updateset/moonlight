@@ -8,7 +8,7 @@ type DisplayShellProps = {
   children: React.ReactNode
 }
 
-export function DisplayShell({ householdName, profiles = [], children }: DisplayShellProps) {
+export function DisplayShell({ householdName, profiles, children }: DisplayShellProps) {
   const title = householdName?.trim() || 'Skylight'
   const dateLabel = new Intl.DateTimeFormat('en-US', {
     day: 'numeric',
@@ -26,11 +26,13 @@ export function DisplayShell({ householdName, profiles = [], children }: Display
           </div>
           <p className="display-shell__date">{dateLabel}</p>
         </header>
-        <div className="display-shell__profiles" aria-label="Profiles">
-          {profiles.map((profile) => (
-            <ProfileChip key={profile.id} profile={profile} />
-          ))}
-        </div>
+        {profiles && profiles.length > 0 ? (
+          <div className="display-shell__profiles" aria-label="Profiles">
+            {profiles.map((profile) => (
+              <ProfileChip key={profile.id} profile={profile} />
+            ))}
+          </div>
+        ) : null}
         <section className="display-shell__stage">{children}</section>
       </div>
     </div>
