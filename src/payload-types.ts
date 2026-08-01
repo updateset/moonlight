@@ -78,6 +78,8 @@ export interface Config {
     tasks: Task;
     'task-completions': TaskCompletion;
     'star-ledger': StarLedger;
+    lists: List;
+    'list-items': ListItem;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -96,6 +98,8 @@ export interface Config {
     tasks: TasksSelect<false> | TasksSelect<true>;
     'task-completions': TaskCompletionsSelect<false> | TaskCompletionsSelect<true>;
     'star-ledger': StarLedgerSelect<false> | StarLedgerSelect<true>;
+    lists: ListsSelect<false> | ListsSelect<true>;
+    'list-items': ListItemsSelect<false> | ListItemsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -349,6 +353,32 @@ export interface StarLedger {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lists".
+ */
+export interface List {
+  id: string;
+  household: string | Household;
+  name: string;
+  color?: string | null;
+  type: 'grocery' | 'todo' | 'custom';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "list-items".
+ */
+export interface ListItem {
+  id: string;
+  household: string | Household;
+  list: string | List;
+  text: string;
+  checked?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -414,6 +444,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'star-ledger';
         value: string | StarLedger;
+      } | null)
+    | ({
+        relationTo: 'lists';
+        value: string | List;
+      } | null)
+    | ({
+        relationTo: 'list-items';
+        value: string | ListItem;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -639,6 +677,30 @@ export interface StarLedgerSelect<T extends boolean = true> {
   delta?: T;
   reason?: T;
   taskCompletion?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lists_select".
+ */
+export interface ListsSelect<T extends boolean = true> {
+  household?: T;
+  name?: T;
+  color?: T;
+  type?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "list-items_select".
+ */
+export interface ListItemsSelect<T extends boolean = true> {
+  household?: T;
+  list?: T;
+  text?: T;
+  checked?: T;
   updatedAt?: T;
   createdAt?: T;
 }

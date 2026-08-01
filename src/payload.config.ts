@@ -16,6 +16,8 @@ import { Events } from './collections/Events'
 import { Tasks } from './collections/Tasks'
 import { TaskCompletions } from './collections/TaskCompletions'
 import { StarLedger } from './collections/StarLedger'
+import { Lists } from './collections/Lists'
+import { ListItems } from './collections/ListItems'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -39,6 +41,8 @@ export default buildConfig({
     Tasks,
     TaskCompletions,
     StarLedger,
+    Lists,
+    ListItems,
   ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
