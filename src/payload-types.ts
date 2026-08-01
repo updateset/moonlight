@@ -92,7 +92,72 @@ export interface Config {
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    users: {
+      relatedMemberships: 'memberships';
+      relatedProfiles: 'profiles';
+    };
+    media: {
+      relatedAlbums: 'albums';
+    };
+    households: {
+      relatedMemberships: 'memberships';
+      relatedProfiles: 'profiles';
+      relatedDevices: 'devices';
+      relatedMedia: 'media';
+      relatedSyncedCalendars: 'synced-calendars';
+      relatedEvents: 'events';
+      relatedTasks: 'tasks';
+      relatedTaskCompletions: 'task-completions';
+      relatedStarLedger: 'star-ledger';
+      relatedLists: 'lists';
+      relatedListItems: 'list-items';
+      relatedRecipes: 'recipes';
+      relatedMealPlans: 'meal-plans';
+      relatedMealSlots: 'meal-slots';
+      relatedPlannedMeals: 'planned-meals';
+      relatedRewards: 'rewards';
+      relatedAlbums: 'albums';
+    };
+    profiles: {
+      relatedEvents: 'events';
+      relatedTasks: 'tasks';
+      relatedTaskCompletions: 'task-completions';
+      relatedStarLedger: 'star-ledger';
+      relatedRewards: 'rewards';
+    };
+    'synced-calendars': {
+      relatedEvents: 'events';
+    };
+    tasks: {
+      relatedTaskCompletions: 'task-completions';
+    };
+    'task-completions': {
+      relatedStarLedger: 'star-ledger';
+    };
+    lists: {
+      relatedListItems: 'list-items';
+    };
+    recipes: {
+      relatedPlannedMeals: 'planned-meals';
+      relatedListItems: 'list-items';
+    };
+    'meal-plans': {
+      relatedMealSlots: 'meal-slots';
+    };
+    'meal-slots': {
+      relatedPlannedMeals: 'planned-meals';
+    };
+    'planned-meals': {
+      relatedListItems: 'list-items';
+    };
+    rewards: {
+      relatedStarLedger: 'star-ledger';
+    };
+    albums: {
+      relatedDevices: 'devices';
+    };
+  };
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -159,6 +224,16 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: string;
+  relatedMemberships?: {
+    docs?: (string | Membership)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedProfiles?: {
+    docs?: (string | Profile)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -180,41 +255,6 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: string;
-  /**
-   * Optional for legacy uploads; required for household media.
-   */
-  household?: (string | null) | Household;
-  alt: string;
-  caption?: string | null;
-  mediaKind?: ('photo' | 'video') | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "households".
- */
-export interface Household {
-  id: string;
-  name: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "memberships".
  */
 export interface Membership {
@@ -224,6 +264,101 @@ export interface Membership {
   role: 'owner' | 'member';
   inviteStatus?: ('pending' | 'accepted') | null;
   inviteToken?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "households".
+ */
+export interface Household {
+  id: string;
+  name: string;
+  relatedMemberships?: {
+    docs?: (string | Membership)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedProfiles?: {
+    docs?: (string | Profile)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedDevices?: {
+    docs?: (string | Device)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedMedia?: {
+    docs?: (string | Media)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedSyncedCalendars?: {
+    docs?: (string | SyncedCalendar)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedEvents?: {
+    docs?: (string | Event)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedTasks?: {
+    docs?: (string | Task)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedTaskCompletions?: {
+    docs?: (string | TaskCompletion)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedStarLedger?: {
+    docs?: (string | StarLedger)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedLists?: {
+    docs?: (string | List)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedListItems?: {
+    docs?: (string | ListItem)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedRecipes?: {
+    docs?: (string | Recipe)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedMealPlans?: {
+    docs?: (string | MealPlan)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedMealSlots?: {
+    docs?: (string | MealSlot)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedPlannedMeals?: {
+    docs?: (string | PlannedMeal)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedRewards?: {
+    docs?: (string | Reward)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedAlbums?: {
+    docs?: (string | Album)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -242,6 +377,163 @@ export interface Profile {
    * Cached balance; source of truth is star-ledger.
    */
   starBalance?: number | null;
+  relatedEvents?: {
+    docs?: (string | Event)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedTasks?: {
+    docs?: (string | Task)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedTaskCompletions?: {
+    docs?: (string | TaskCompletion)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedStarLedger?: {
+    docs?: (string | StarLedger)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedRewards?: {
+    docs?: (string | Reward)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: string;
+  household: string | Household;
+  title: string;
+  start: string;
+  end?: string | null;
+  allDay?: boolean | null;
+  location?: string | null;
+  color?: string | null;
+  notes?: string | null;
+  assignees?: (string | Profile)[] | null;
+  countdownEnabled?: boolean | null;
+  source?: ('local' | 'synced' | 'imported') | null;
+  externalId?: string | null;
+  syncedCalendar?: (string | null) | SyncedCalendar;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "synced-calendars".
+ */
+export interface SyncedCalendar {
+  id: string;
+  household: string | Household;
+  provider: 'google' | 'apple' | 'outlook' | 'yahoo' | 'cozi' | 'readdle' | 'public-link' | 'other';
+  label: string;
+  publicLink?: string | null;
+  active?: boolean | null;
+  relatedEvents?: {
+    docs?: (string | Event)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tasks".
+ */
+export interface Task {
+  id: string;
+  household: string | Household;
+  kind: 'chore' | 'routine';
+  title: string;
+  emoji?: string | null;
+  description?: string | null;
+  color?: string | null;
+  /**
+   * Leave empty on chores for Up for Grabs.
+   */
+  assignees?: (string | Profile)[] | null;
+  recurrence?: {
+    frequency?: ('none' | 'daily' | 'weekly' | 'monthly') | null;
+    interval?: number | null;
+    endDate?: string | null;
+  };
+  dueDate?: string | null;
+  /**
+   * Optional due time (e.g. 17:00).
+   */
+  dueTime?: string | null;
+  timeOfDay?: ('morning' | 'afternoon' | 'evening') | null;
+  habitTracking?: boolean | null;
+  starValue?: number | null;
+  relatedTaskCompletions?: {
+    docs?: (string | TaskCompletion)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "task-completions".
+ */
+export interface TaskCompletion {
+  id: string;
+  household: string | Household;
+  task: string | Task;
+  profile: string | Profile;
+  date: string;
+  status: 'complete' | 'skipped' | 'incomplete';
+  relatedStarLedger?: {
+    docs?: (string | StarLedger)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "star-ledger".
+ */
+export interface StarLedger {
+  id: string;
+  household: string | Household;
+  profile: string | Profile;
+  delta: number;
+  reason?: string | null;
+  taskCompletion?: (string | null) | TaskCompletion;
+  reward?: (string | null) | Reward;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rewards".
+ */
+export interface Reward {
+  id: string;
+  household: string | Household;
+  profile: string | Profile;
+  name: string;
+  emoji?: string | null;
+  starCost: number;
+  repeatable?: boolean | null;
+  relatedStarLedger?: {
+    docs?: (string | StarLedger)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -285,119 +577,43 @@ export interface Album {
   household: string | Household;
   name: string;
   items?: (string | Media)[] | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "synced-calendars".
- */
-export interface SyncedCalendar {
-  id: string;
-  household: string | Household;
-  provider: 'google' | 'apple' | 'outlook' | 'yahoo' | 'cozi' | 'readdle' | 'public-link' | 'other';
-  label: string;
-  publicLink?: string | null;
-  active?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "events".
- */
-export interface Event {
-  id: string;
-  household: string | Household;
-  title: string;
-  start: string;
-  end?: string | null;
-  allDay?: boolean | null;
-  location?: string | null;
-  color?: string | null;
-  notes?: string | null;
-  assignees?: (string | Profile)[] | null;
-  countdownEnabled?: boolean | null;
-  source?: ('local' | 'synced' | 'imported') | null;
-  externalId?: string | null;
-  syncedCalendar?: (string | null) | SyncedCalendar;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "tasks".
- */
-export interface Task {
-  id: string;
-  household: string | Household;
-  kind: 'chore' | 'routine';
-  title: string;
-  emoji?: string | null;
-  description?: string | null;
-  color?: string | null;
-  /**
-   * Leave empty on chores for Up for Grabs.
-   */
-  assignees?: (string | Profile)[] | null;
-  recurrence?: {
-    frequency?: ('none' | 'daily' | 'weekly' | 'monthly') | null;
-    interval?: number | null;
-    endDate?: string | null;
+  relatedDevices?: {
+    docs?: (string | Device)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
   };
-  dueDate?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: string;
   /**
-   * Optional due time (e.g. 17:00).
+   * Optional for legacy uploads; required for household media.
    */
-  dueTime?: string | null;
-  timeOfDay?: ('morning' | 'afternoon' | 'evening') | null;
-  habitTracking?: boolean | null;
-  starValue?: number | null;
+  household?: (string | null) | Household;
+  alt: string;
+  caption?: string | null;
+  mediaKind?: ('photo' | 'video') | null;
+  relatedAlbums?: {
+    docs?: (string | Album)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "task-completions".
- */
-export interface TaskCompletion {
-  id: string;
-  household: string | Household;
-  task: string | Task;
-  profile: string | Profile;
-  date: string;
-  status: 'complete' | 'skipped' | 'incomplete';
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "star-ledger".
- */
-export interface StarLedger {
-  id: string;
-  household: string | Household;
-  profile: string | Profile;
-  delta: number;
-  reason?: string | null;
-  taskCompletion?: (string | null) | TaskCompletion;
-  reward?: (string | null) | Reward;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "rewards".
- */
-export interface Reward {
-  id: string;
-  household: string | Household;
-  profile: string | Profile;
-  name: string;
-  emoji?: string | null;
-  starCost: number;
-  updatedAt: string;
-  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -409,6 +625,11 @@ export interface List {
   name: string;
   color?: string | null;
   type: 'grocery' | 'todo' | 'custom';
+  relatedListItems?: {
+    docs?: (string | ListItem)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -452,6 +673,16 @@ export interface Recipe {
    */
   cookTime?: string | null;
   source?: ('manual' | 'preloaded' | 'imported' | 'ai') | null;
+  relatedPlannedMeals?: {
+    docs?: (string | PlannedMeal)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedListItems?: {
+    docs?: (string | ListItem)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -468,6 +699,11 @@ export interface PlannedMeal {
    * Free-text meal title when no recipe is linked.
    */
   title?: string | null;
+  relatedListItems?: {
+    docs?: (string | ListItem)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -482,6 +718,11 @@ export interface MealSlot {
   date: string;
   mealType: 'breakfast' | 'lunch' | 'dinner' | 'snack';
   notes?: string | null;
+  relatedPlannedMeals?: {
+    docs?: (string | PlannedMeal)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -493,6 +734,11 @@ export interface MealPlan {
   id: string;
   household: string | Household;
   weekStart: string;
+  relatedMealSlots?: {
+    docs?: (string | MealSlot)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -690,6 +936,8 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  relatedMemberships?: T;
+  relatedProfiles?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -716,6 +964,7 @@ export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
   mediaKind?: T;
+  relatedAlbums?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -734,6 +983,23 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface HouseholdsSelect<T extends boolean = true> {
   name?: T;
+  relatedMemberships?: T;
+  relatedProfiles?: T;
+  relatedDevices?: T;
+  relatedMedia?: T;
+  relatedSyncedCalendars?: T;
+  relatedEvents?: T;
+  relatedTasks?: T;
+  relatedTaskCompletions?: T;
+  relatedStarLedger?: T;
+  relatedLists?: T;
+  relatedListItems?: T;
+  relatedRecipes?: T;
+  relatedMealPlans?: T;
+  relatedMealSlots?: T;
+  relatedPlannedMeals?: T;
+  relatedRewards?: T;
+  relatedAlbums?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -761,6 +1027,11 @@ export interface ProfilesSelect<T extends boolean = true> {
   emoji?: T;
   user?: T;
   starBalance?: T;
+  relatedEvents?: T;
+  relatedTasks?: T;
+  relatedTaskCompletions?: T;
+  relatedStarLedger?: T;
+  relatedRewards?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -797,6 +1068,7 @@ export interface SyncedCalendarsSelect<T extends boolean = true> {
   label?: T;
   publicLink?: T;
   active?: T;
+  relatedEvents?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -845,6 +1117,7 @@ export interface TasksSelect<T extends boolean = true> {
   timeOfDay?: T;
   habitTracking?: T;
   starValue?: T;
+  relatedTaskCompletions?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -858,6 +1131,7 @@ export interface TaskCompletionsSelect<T extends boolean = true> {
   profile?: T;
   date?: T;
   status?: T;
+  relatedStarLedger?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -884,6 +1158,7 @@ export interface ListsSelect<T extends boolean = true> {
   name?: T;
   color?: T;
   type?: T;
+  relatedListItems?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -922,6 +1197,8 @@ export interface RecipesSelect<T extends boolean = true> {
   servings?: T;
   cookTime?: T;
   source?: T;
+  relatedPlannedMeals?: T;
+  relatedListItems?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -932,6 +1209,7 @@ export interface RecipesSelect<T extends boolean = true> {
 export interface MealPlansSelect<T extends boolean = true> {
   household?: T;
   weekStart?: T;
+  relatedMealSlots?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -945,6 +1223,7 @@ export interface MealSlotsSelect<T extends boolean = true> {
   date?: T;
   mealType?: T;
   notes?: T;
+  relatedPlannedMeals?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -957,6 +1236,7 @@ export interface PlannedMealsSelect<T extends boolean = true> {
   mealSlot?: T;
   recipe?: T;
   title?: T;
+  relatedListItems?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -970,6 +1250,8 @@ export interface RewardsSelect<T extends boolean = true> {
   name?: T;
   emoji?: T;
   starCost?: T;
+  repeatable?: T;
+  relatedStarLedger?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -981,6 +1263,7 @@ export interface AlbumsSelect<T extends boolean = true> {
   household?: T;
   name?: T;
   items?: T;
+  relatedDevices?: T;
   updatedAt?: T;
   createdAt?: T;
 }
