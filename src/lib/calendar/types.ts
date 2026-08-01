@@ -3,6 +3,7 @@ export type CalendarProfileDTO = {
   name: string
   color: string | null
   emoji: string | null
+  starBalance: number
 }
 
 export type CalendarEventDTO = {

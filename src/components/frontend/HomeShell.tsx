@@ -3,18 +3,24 @@
 import { useState } from 'react'
 
 import { CalendarApp } from '@/components/frontend/CalendarApp'
+import { RewardsApp } from '@/components/frontend/RewardsApp'
 import { TasksApp } from '@/components/frontend/TasksApp'
 import type {
   CalendarEventDTO,
   CalendarProfileDTO,
 } from '@/lib/calendar/types'
+import type { RewardDTO } from '@/lib/rewards/types'
 import type { TaskCompletionDTO, TaskDTO } from '@/lib/tasks/types'
+
+type HomeShellMode = 'calendar' | 'tasks' | 'rewards'
 
 type HomeShellProps = {
   profiles: CalendarProfileDTO[]
   initialEvents: CalendarEventDTO[]
   initialTasks: TaskDTO[]
   initialCompletions: TaskCompletionDTO[]
+  initialRewards: RewardDTO[]
+  isOwner: boolean
 }
 
 export function HomeShell({
@@ -22,8 +28,10 @@ export function HomeShell({
   initialEvents,
   initialTasks,
   initialCompletions,
+  initialRewards,
+  isOwner,
 }: HomeShellProps) {
-  const [mode, setMode] = useState<'calendar' | 'tasks'>('calendar')
+  const [mode, setMode] = useState<HomeShellMode>('calendar')
   const [taskCreateNonce, setTaskCreateNonce] = useState(0)
 
   const handleRequestCreateTask = () => {
@@ -56,6 +64,17 @@ export function HomeShell({
         >
           Tasks
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'rewards'}
+          className={`home-shell__mode-tab${
+            mode === 'rewards' ? ' home-shell__mode-tab--active' : ''
+          }`}
+          onClick={() => setMode('rewards')}
+        >
+          Rewards
+        </button>
       </div>
 
       {mode === 'calendar' ? (
@@ -64,12 +83,18 @@ export function HomeShell({
           initialEvents={initialEvents}
           onRequestCreateTask={handleRequestCreateTask}
         />
-      ) : (
+      ) : mode === 'tasks' ? (
         <TasksApp
           profiles={profiles}
           initialTasks={initialTasks}
           initialCompletions={initialCompletions}
           createNonce={taskCreateNonce}
+        />
+      ) : (
+        <RewardsApp
+          profiles={profiles}
+          initialRewards={initialRewards}
+          isOwner={isOwner}
         />
       )}
     </div>

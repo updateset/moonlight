@@ -9,11 +9,12 @@ import { getMonthWindow, startOfWeekSunday } from '@/lib/calendar/range'
 import type { CalendarEventDTO, CalendarProfileDTO } from '@/lib/calendar/types'
 import { requireOnboarded } from '@/lib/auth/session'
 import { dateKeyFromStored, toDateKey } from '@/lib/tasks/occurrence'
+import { mapRewardToDTO } from '@/lib/rewards/rewardWrite'
 import { mapTaskToDTO } from '@/lib/tasks/taskWrite'
 import type { TaskCompletionDTO, TaskDTO } from '@/lib/tasks/types'
 
 export default async function HomePage() {
-  const { user, household } = await requireOnboarded()
+  const { user, household, role } = await requireOnboarded()
   const payload = await getPayload({ config })
   const monthWindow = getMonthWindow(new Date())
   const rangeStart = startOfWeekSunday(monthWindow.rangeStart)
@@ -78,12 +79,24 @@ export default async function HomePage() {
     user,
     overrideAccess: false,
   })
+  const { docs: rewardDocs } = await payload.find({
+    collection: 'rewards',
+    where: {
+      household: { equals: household.id },
+    },
+    depth: 0,
+    limit: 200,
+    sort: 'name',
+    user,
+    overrideAccess: false,
+  })
 
   const profileRows: CalendarProfileDTO[] = profiles.map((profile) => ({
     id: String(profile.id),
     name: profile.name,
     color: profile.color ?? null,
     emoji: profile.emoji ?? null,
+    starBalance: profile.starBalance ?? 0,
   }))
 
   const eventRows: CalendarEventDTO[] = events.map((event) => ({
@@ -111,14 +124,18 @@ export default async function HomePage() {
     date: dateKeyFromStored(completion.date),
     status: completion.status,
   }))
+  const rewardRows = rewardDocs.map(mapRewardToDTO)
+  const isOwner = role === 'owner'
 
   return (
-    <DisplayShell householdName={household.name} hideProfiles>
+    <DisplayShell householdName={household.name} hideProfiles isOwner={isOwner}>
       <HomeShell
         profiles={profileRows}
         initialEvents={eventRows}
         initialTasks={taskRows}
         initialCompletions={completionRows}
+        initialRewards={rewardRows}
+        isOwner={isOwner}
       />
     </DisplayShell>
   )
