@@ -24,6 +24,7 @@ import { MealSlots } from './collections/MealSlots'
 import { PlannedMeals } from './collections/PlannedMeals'
 import { Rewards } from './collections/Rewards'
 import { Albums } from './collections/Albums'
+import { onboardEndpoint } from './endpoints/onboard'
 import { skylightIoPlugin } from './plugins/skylight-io'
 
 const filename = fileURLToPath(import.meta.url)
@@ -71,5 +72,6 @@ export default buildConfig({
     push: true,
   }),
   sharp,
+  endpoints: [onboardEndpoint],
   plugins: [skylightIoPlugin()],
 })

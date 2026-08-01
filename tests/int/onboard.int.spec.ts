@@ -228,4 +228,45 @@ describe('phase 0 onboard foundations', () => {
       }),
     ).rejects.toThrow()
   })
+
+  it('onboard creates household, owner membership, and device', async () => {
+    const stamp = Date.now()
+    const user = await payload.create({
+      collection: 'users',
+      data: { email: `onboard-${stamp}@test.com`, password: 'testtest' },
+    })
+
+    const { runOnboard } = await import('@/endpoints/onboard')
+    const result = await runOnboard({
+      payload,
+      user,
+      householdName: `Family ${stamp}`,
+    })
+
+    expect(result.household.name).toBe(`Family ${stamp}`)
+    expect(result.membership.role).toBe('owner')
+    expect(result.membership.inviteStatus).toBe('accepted')
+    expect(result.device.household).toBeTruthy()
+    expect(result.device.uniqueEmail).toMatch(/@/)
+  })
+
+  it('onboard is idempotent for existing members', async () => {
+    const stamp = Date.now()
+    const user = await payload.create({
+      collection: 'users',
+      data: { email: `onboard-idemp-${stamp}@test.com`, password: 'testtest' },
+    })
+    const { runOnboard } = await import('@/endpoints/onboard')
+    const first = await runOnboard({
+      payload,
+      user,
+      householdName: `Once ${stamp}`,
+    })
+    const second = await runOnboard({
+      payload,
+      user,
+      householdName: `Twice ${stamp}`,
+    })
+    expect(second.household.id).toBe(first.household.id)
+  })
 })
