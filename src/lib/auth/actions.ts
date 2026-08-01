@@ -1,0 +1,168 @@
+'use server'
+
+import { login, logout } from '@payloadcms/next/auth'
+import config from '@payload-config'
+import { redirect } from 'next/navigation'
+import { getPayload } from 'payload'
+
+import { runOnboard } from '@/endpoints/onboard'
+import { getActiveHousehold, getSessionUser } from '@/lib/auth/session'
+import type { User } from '@/payload-types'
+
+type AuthActionError = { error: string }
+
+type LoginActionArgs = {
+  email: string
+  password: string
+}
+
+type RegisterActionArgs = {
+  email: string
+  password: string
+  householdName: string
+}
+
+function isRedirectError(error: unknown): error is { digest: string } {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'digest' in error &&
+    typeof (error as { digest?: unknown }).digest === 'string' &&
+    (error as { digest: string }).digest.startsWith('NEXT_REDIRECT')
+  )
+}
+
+function messageFromError(error: unknown, fallback: string): string {
+  if (error instanceof Error && error.message.trim()) {
+    return error.message
+  }
+  return fallback
+}
+
+export async function loginAction({
+  email,
+  password,
+}: LoginActionArgs): Promise<AuthActionError | void> {
+  const normalizedEmail = email.trim().toLowerCase()
+  if (!normalizedEmail || !password) {
+    return { error: 'Email and password are required.' }
+  }
+
+  try {
+    const result = await login({
+      collection: 'users',
+      config,
+      email: normalizedEmail,
+      password,
+    })
+
+    const user = result.user as User | undefined
+    if (!user) {
+      return { error: 'Unable to log in. Please try again.' }
+    }
+
+    const membership = await getActiveHousehold(user)
+    redirect(membership ? '/' : '/register')
+  } catch (error) {
+    if (isRedirectError(error)) {
+      throw error
+    }
+
+    return {
+      error: messageFromError(error, 'Invalid email or password.'),
+    }
+  }
+}
+
+export async function registerAction({
+  email,
+  password,
+  householdName,
+}: RegisterActionArgs): Promise<AuthActionError | void> {
+  const normalizedEmail = email.trim().toLowerCase()
+  const trimmedHouseholdName = householdName.trim()
+
+  if (!trimmedHouseholdName) {
+    return { error: 'Household is required.' }
+  }
+
+  if (!password) {
+    return { error: 'Password is required.' }
+  }
+
+  try {
+    const payload = await getPayload({ config })
+    const sessionUser = await getSessionUser()
+
+    if (sessionUser) {
+      const membership = await getActiveHousehold(sessionUser)
+      if (membership) {
+        redirect('/')
+      }
+
+      await runOnboard({
+        payload,
+        user: sessionUser,
+        householdName: trimmedHouseholdName,
+      })
+
+      redirect('/onboarding/profiles')
+    }
+
+    if (!normalizedEmail) {
+      return { error: 'Email is required.' }
+    }
+
+    await payload.create({
+      collection: 'users',
+      data: {
+        email: normalizedEmail,
+        password,
+      },
+      overrideAccess: true,
+    })
+
+    const loginResult = await login({
+      collection: 'users',
+      config,
+      email: normalizedEmail,
+      password,
+    })
+
+    const loggedInUser = loginResult.user as User | undefined
+    if (!loggedInUser) {
+      return { error: 'Unable to log in after registration.' }
+    }
+
+    await runOnboard({
+      payload,
+      user: loggedInUser,
+      householdName: trimmedHouseholdName,
+    })
+
+    redirect('/onboarding/profiles')
+  } catch (error) {
+    if (isRedirectError(error)) {
+      throw error
+    }
+
+    return {
+      error: messageFromError(error, 'Unable to register. Please try again.'),
+    }
+  }
+}
+
+export async function logoutAction(): Promise<AuthActionError | void> {
+  try {
+    await logout({ config })
+    redirect('/login')
+  } catch (error) {
+    if (isRedirectError(error)) {
+      throw error
+    }
+
+    return {
+      error: messageFromError(error, 'Unable to log out. Please try again.'),
+    }
+  }
+}
