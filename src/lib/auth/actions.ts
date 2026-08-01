@@ -1,7 +1,10 @@
 'use server'
 
+import { randomBytes } from 'node:crypto'
+
 import { login, logout } from '@payloadcms/next/auth'
 import config from '@payload-config'
+import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { getPayload } from 'payload'
 
@@ -23,6 +26,19 @@ type RegisterActionArgs = {
   householdName: string
 }
 
+type MembersActionResult = {
+  error: string
+}
+
+type CreateInviteActionResult =
+  | {
+      error: string
+    }
+  | {
+      path: string
+      token: string
+    }
+
 function isRedirectError(error: unknown): error is { digest: string } {
   return (
     typeof error === 'object' &&
@@ -38,6 +54,12 @@ function messageFromError(error: unknown, fallback: string): string {
     return error.message
   }
   return fallback
+}
+
+function normalizeColor(rawColor: string): (typeof COLOR_OPTIONS)[number] {
+  return COLOR_OPTIONS.includes(rawColor as (typeof COLOR_OPTIONS)[number])
+    ? (rawColor as (typeof COLOR_OPTIONS)[number])
+    : COLOR_OPTIONS[0]
 }
 
 export async function loginAction({
@@ -237,4 +259,160 @@ export async function skipProfilesAction(): Promise<void> {
   }
 
   redirect('/')
+}
+
+export async function createProfileAction(
+  formData: FormData,
+): Promise<MembersActionResult | void> {
+  const user = await getSessionUser()
+  if (!user) {
+    redirect('/login')
+  }
+
+  const active = await getActiveHousehold(user)
+  if (!active) {
+    redirect('/register')
+  }
+
+  const name = String(formData.get('name') ?? '').trim()
+  if (!name) {
+    return { error: 'Profile name is required.' }
+  }
+
+  const color = normalizeColor(String(formData.get('color') ?? ''))
+  const emoji = String(formData.get('emoji') ?? '').trim()
+
+  try {
+    const payload = await getPayload({ config })
+    await payload.create({
+      collection: 'profiles',
+      data: {
+        household: active.household.id,
+        name,
+        color,
+        emoji: emoji || undefined,
+      },
+      user,
+      overrideAccess: false,
+    })
+  } catch (error) {
+    return { error: messageFromError(error, 'Unable to create profile.') }
+  }
+
+  revalidatePath('/')
+  revalidatePath('/settings/members')
+}
+
+export async function updateProfileAction(
+  formData: FormData,
+): Promise<MembersActionResult | void> {
+  const user = await getSessionUser()
+  if (!user) {
+    redirect('/login')
+  }
+
+  const active = await getActiveHousehold(user)
+  if (!active) {
+    redirect('/register')
+  }
+
+  const profileId = String(formData.get('profileId') ?? '').trim()
+  const name = String(formData.get('name') ?? '').trim()
+  if (!profileId || !name) {
+    return { error: 'Profile id and name are required.' }
+  }
+
+  const color = normalizeColor(String(formData.get('color') ?? ''))
+  const emoji = String(formData.get('emoji') ?? '').trim()
+
+  try {
+    const payload = await getPayload({ config })
+    await payload.update({
+      collection: 'profiles',
+      id: profileId,
+      data: {
+        name,
+        color,
+        emoji: emoji || undefined,
+      },
+      user,
+      overrideAccess: false,
+    })
+  } catch (error) {
+    return { error: messageFromError(error, 'Unable to update profile.') }
+  }
+
+  revalidatePath('/')
+  revalidatePath('/settings/members')
+}
+
+export async function deleteProfileAction(
+  formData: FormData,
+): Promise<MembersActionResult | void> {
+  const user = await getSessionUser()
+  if (!user) {
+    redirect('/login')
+  }
+
+  const active = await getActiveHousehold(user)
+  if (!active) {
+    redirect('/register')
+  }
+
+  const profileId = String(formData.get('profileId') ?? '').trim()
+  if (!profileId) {
+    return { error: 'Profile id is required.' }
+  }
+
+  try {
+    const payload = await getPayload({ config })
+    await payload.delete({
+      collection: 'profiles',
+      id: profileId,
+      user,
+      overrideAccess: false,
+    })
+  } catch (error) {
+    return { error: messageFromError(error, 'Unable to delete profile.') }
+  }
+
+  revalidatePath('/')
+  revalidatePath('/settings/members')
+}
+
+export async function createInviteAction(): Promise<CreateInviteActionResult> {
+  const user = await getSessionUser()
+  if (!user) {
+    redirect('/login')
+  }
+
+  const active = await getActiveHousehold(user)
+  if (!active) {
+    redirect('/register')
+  }
+
+  if (active.role !== 'owner') {
+    return { error: 'Only owners can invite members.' }
+  }
+
+  const token = randomBytes(16).toString('hex')
+
+  try {
+    const payload = await getPayload({ config })
+    await payload.create({
+      collection: 'memberships',
+      data: {
+        household: active.household.id,
+        role: 'member',
+        inviteStatus: 'pending',
+        inviteToken: token,
+      },
+      user,
+      overrideAccess: false,
+    })
+  } catch (error) {
+    return { error: messageFromError(error, 'Unable to create invite link.') }
+  }
+
+  return { path: `/invite/${token}`, token }
 }

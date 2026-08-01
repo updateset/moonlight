@@ -343,6 +343,115 @@ main {
   cursor: not-allowed;
 }
 
+.members-settings-card {
+  width: min(52rem, 100%);
+  margin: 0 auto;
+  padding: clamp(1rem, 2.2vw, 1.5rem);
+  border-radius: 0.85rem;
+  border: 1px solid var(--stage-line);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 24px rgba(15, 28, 47, 0.08);
+  display: grid;
+  gap: 1rem;
+}
+
+.members-settings-card__heading h2,
+.members-settings-form h3,
+.members-settings-list h3,
+.members-settings-invite h3 {
+  margin: 0;
+  font-family: 'Sora', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.members-settings-card__heading p,
+.members-settings-invite p,
+.members-settings-list__empty {
+  margin: 0.35rem 0 0;
+  color: var(--text-muted);
+}
+
+.members-settings-form,
+.members-settings-invite {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.members-settings-grid {
+  display: grid;
+  grid-template-columns: minmax(12rem, 2fr) minmax(9rem, 1fr) minmax(9rem, 1fr);
+  gap: 0.65rem;
+}
+
+.members-settings-list ul {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.members-settings-list__item {
+  border: 1px solid var(--stage-line);
+  border-radius: 0.65rem;
+  padding: 0.65rem;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.members-settings-list__form {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.members-settings-list__actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.members-settings-list__delete {
+  border: 0;
+  border-radius: 0.6rem;
+  padding: 0.65rem 0.8rem;
+  font: inherit;
+  font-weight: 700;
+  color: #7b1322;
+  background: #f5d9df;
+  cursor: pointer;
+}
+
+.members-settings-invite__result {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.members-settings-invite__result label,
+.members-settings-invite__copied {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.members-settings-invite__result input {
+  width: 100%;
+  border: 1px solid #b9cadf;
+  border-radius: 0.55rem;
+  padding: 0.6rem 0.7rem;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+}
+
+.members-settings-invite__copy {
+  width: fit-content;
+  border: 1px solid #b9cadf;
+  border-radius: 0.55rem;
+  background: #fff;
+  color: #234f89;
+  font: inherit;
+  font-weight: 600;
+  padding: 0.5rem 0.7rem;
+  cursor: pointer;
+}
+
 @media (max-width: 860px) {
   .display-shell {
     min-height: 100dvh;
@@ -361,6 +470,10 @@ main {
   }
 
   .onboard-profiles-row {
+    grid-template-columns: 1fr;
+  }
+
+  .members-settings-grid {
     grid-template-columns: 1fr;
   }
 }

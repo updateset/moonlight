@@ -269,4 +269,47 @@ describe('phase 0 onboard foundations', () => {
     })
     expect(second.household.id).toBe(first.household.id)
   })
+
+  it('accepts invite token by binding user', async () => {
+    const stamp = Date.now()
+    const owner = await payload.create({
+      collection: 'users',
+      data: { email: `inv-owner-${stamp}@test.com`, password: 'testtest' },
+    })
+    const invitee = await payload.create({
+      collection: 'users',
+      data: { email: `inv-join-${stamp}@test.com`, password: 'testtest' },
+    })
+    const { runOnboard } = await import('@/endpoints/onboard')
+    const { household } = await runOnboard({
+      payload,
+      user: owner,
+      householdName: `Invite ${stamp}`,
+    })
+    const token = `accept-${stamp}`
+    const pending = await payload.create({
+      collection: 'memberships',
+      data: {
+        household: household.id,
+        role: 'member',
+        inviteStatus: 'pending',
+        inviteToken: token,
+      },
+      overrideAccess: true,
+    })
+    const accepted = await payload.update({
+      collection: 'memberships',
+      id: pending.id,
+      data: { user: invitee.id, inviteStatus: 'accepted' },
+      overrideAccess: true,
+    })
+    expect(accepted.inviteStatus).toBe('accepted')
+    const eventsVisible = await payload.find({
+      collection: 'profiles',
+      user: invitee,
+      overrideAccess: false,
+    })
+    // Invitee can query profiles collection (may be empty list but not forbidden).
+    expect(eventsVisible).toBeTruthy()
+  })
 })
