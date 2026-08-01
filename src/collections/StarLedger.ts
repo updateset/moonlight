@@ -49,5 +49,21 @@ export const StarLedger: CollectionConfig = {
       type: 'relationship',
       relationTo: 'task-completions',
     },
+    {
+      name: 'reward',
+      type: 'relationship',
+      relationTo: 'rewards',
+      filterOptions: ({ data }) => {
+        const householdId =
+          typeof data?.household === 'string'
+            ? data.household
+            : data?.household && typeof data.household === 'object' && 'id' in data.household
+              ? data.household.id
+              : undefined
+
+        if (!householdId) return true
+        return { household: { equals: householdId } }
+      },
+    },
   ],
 }

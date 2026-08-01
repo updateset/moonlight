@@ -18,6 +18,11 @@ import { TaskCompletions } from './collections/TaskCompletions'
 import { StarLedger } from './collections/StarLedger'
 import { Lists } from './collections/Lists'
 import { ListItems } from './collections/ListItems'
+import { Recipes } from './collections/Recipes'
+import { MealPlans } from './collections/MealPlans'
+import { MealSlots } from './collections/MealSlots'
+import { PlannedMeals } from './collections/PlannedMeals'
+import { Rewards } from './collections/Rewards'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -43,6 +48,11 @@ export default buildConfig({
     StarLedger,
     Lists,
     ListItems,
+    Recipes,
+    MealPlans,
+    MealSlots,
+    PlannedMeals,
+    Rewards,
   ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

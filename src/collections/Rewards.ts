@@ -1,0 +1,53 @@
+import type { CollectionConfig } from 'payload'
+
+import { authenticated, householdContentAccess } from '../access/householdAccess'
+import { householdField } from '../fields/household'
+
+export const Rewards: CollectionConfig = {
+  slug: 'rewards',
+  admin: {
+    useAsTitle: 'name',
+    defaultColumns: ['name', 'profile', 'starCost', 'household', 'updatedAt'],
+  },
+  access: {
+    create: authenticated,
+    read: householdContentAccess,
+    update: householdContentAccess,
+    delete: householdContentAccess,
+  },
+  fields: [
+    householdField(),
+    {
+      name: 'profile',
+      type: 'relationship',
+      relationTo: 'profiles',
+      required: true,
+      filterOptions: ({ data }) => {
+        const householdId =
+          typeof data?.household === 'string'
+            ? data.household
+            : data?.household && typeof data.household === 'object' && 'id' in data.household
+              ? data.household.id
+              : undefined
+
+        if (!householdId) return true
+        return { household: { equals: householdId } }
+      },
+    },
+    {
+      name: 'name',
+      type: 'text',
+      required: true,
+    },
+    {
+      name: 'emoji',
+      type: 'text',
+    },
+    {
+      name: 'starCost',
+      type: 'number',
+      required: true,
+      min: 1,
+    },
+  ],
+}

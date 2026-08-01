@@ -80,6 +80,11 @@ export interface Config {
     'star-ledger': StarLedger;
     lists: List;
     'list-items': ListItem;
+    recipes: Recipe;
+    'meal-plans': MealPlan;
+    'meal-slots': MealSlot;
+    'planned-meals': PlannedMeal;
+    rewards: Reward;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -100,6 +105,11 @@ export interface Config {
     'star-ledger': StarLedgerSelect<false> | StarLedgerSelect<true>;
     lists: ListsSelect<false> | ListsSelect<true>;
     'list-items': ListItemsSelect<false> | ListItemsSelect<true>;
+    recipes: RecipesSelect<false> | RecipesSelect<true>;
+    'meal-plans': MealPlansSelect<false> | MealPlansSelect<true>;
+    'meal-slots': MealSlotsSelect<false> | MealSlotsSelect<true>;
+    'planned-meals': PlannedMealsSelect<false> | PlannedMealsSelect<true>;
+    rewards: RewardsSelect<false> | RewardsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -348,6 +358,21 @@ export interface StarLedger {
   delta: number;
   reason?: string | null;
   taskCompletion?: (string | null) | TaskCompletion;
+  reward?: (string | null) | Reward;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rewards".
+ */
+export interface Reward {
+  id: string;
+  household: string | Household;
+  profile: string | Profile;
+  name: string;
+  emoji?: string | null;
+  starCost: number;
   updatedAt: string;
   createdAt: string;
 }
@@ -374,6 +399,77 @@ export interface ListItem {
   list: string | List;
   text: string;
   checked?: boolean | null;
+  sourceRecipe?: (string | null) | Recipe;
+  sourceMeal?: (string | null) | PlannedMeal;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recipes".
+ */
+export interface Recipe {
+  id: string;
+  household: string | Household;
+  title: string;
+  category?: string | null;
+  description?: string | null;
+  ingredients?:
+    | {
+        name: string;
+        quantity?: string | null;
+        unit?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  steps?: string | null;
+  servings?: number | null;
+  /**
+   * e.g. 30 min
+   */
+  cookTime?: string | null;
+  source?: ('manual' | 'preloaded' | 'imported' | 'ai') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "planned-meals".
+ */
+export interface PlannedMeal {
+  id: string;
+  household: string | Household;
+  mealSlot: string | MealSlot;
+  recipe?: (string | null) | Recipe;
+  /**
+   * Free-text meal title when no recipe is linked.
+   */
+  title?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "meal-slots".
+ */
+export interface MealSlot {
+  id: string;
+  household: string | Household;
+  mealPlan: string | MealPlan;
+  date: string;
+  mealType: 'breakfast' | 'lunch' | 'dinner' | 'snack';
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "meal-plans".
+ */
+export interface MealPlan {
+  id: string;
+  household: string | Household;
+  weekStart: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -452,6 +548,26 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'list-items';
         value: string | ListItem;
+      } | null)
+    | ({
+        relationTo: 'recipes';
+        value: string | Recipe;
+      } | null)
+    | ({
+        relationTo: 'meal-plans';
+        value: string | MealPlan;
+      } | null)
+    | ({
+        relationTo: 'meal-slots';
+        value: string | MealSlot;
+      } | null)
+    | ({
+        relationTo: 'planned-meals';
+        value: string | PlannedMeal;
+      } | null)
+    | ({
+        relationTo: 'rewards';
+        value: string | Reward;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -677,6 +793,7 @@ export interface StarLedgerSelect<T extends boolean = true> {
   delta?: T;
   reason?: T;
   taskCompletion?: T;
+  reward?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -701,6 +818,80 @@ export interface ListItemsSelect<T extends boolean = true> {
   list?: T;
   text?: T;
   checked?: T;
+  sourceRecipe?: T;
+  sourceMeal?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recipes_select".
+ */
+export interface RecipesSelect<T extends boolean = true> {
+  household?: T;
+  title?: T;
+  category?: T;
+  description?: T;
+  ingredients?:
+    | T
+    | {
+        name?: T;
+        quantity?: T;
+        unit?: T;
+        id?: T;
+      };
+  steps?: T;
+  servings?: T;
+  cookTime?: T;
+  source?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "meal-plans_select".
+ */
+export interface MealPlansSelect<T extends boolean = true> {
+  household?: T;
+  weekStart?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "meal-slots_select".
+ */
+export interface MealSlotsSelect<T extends boolean = true> {
+  household?: T;
+  mealPlan?: T;
+  date?: T;
+  mealType?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "planned-meals_select".
+ */
+export interface PlannedMealsSelect<T extends boolean = true> {
+  household?: T;
+  mealSlot?: T;
+  recipe?: T;
+  title?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rewards_select".
+ */
+export interface RewardsSelect<T extends boolean = true> {
+  household?: T;
+  profile?: T;
+  name?: T;
+  emoji?: T;
+  starCost?: T;
   updatedAt?: T;
   createdAt?: T;
 }
