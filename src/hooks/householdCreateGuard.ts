@@ -37,7 +37,7 @@ export const householdCreateGuard: CollectionBeforeChangeHook = async ({
   if (req.context?.skipHouseholdGuard) return data
 
   if (!req.user) {
-    return data
+    throw new Error('Authentication required to create household content')
   }
 
   const ids = await acceptedHouseholdIds(req)
@@ -49,7 +49,7 @@ export const householdCreateGuard: CollectionBeforeChangeHook = async ({
   }
 
   if (!householdId) {
-    throw new Error('household is required')
+    return data
   }
 
   if (!ids.includes(householdId)) {

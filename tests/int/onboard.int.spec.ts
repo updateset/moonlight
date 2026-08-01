@@ -1,4 +1,5 @@
 import { getPayload, type Payload } from 'payload'
+import path from 'node:path'
 import config from '@/payload.config'
 import { beforeAll, describe, expect, it } from 'vitest'
 
@@ -90,6 +91,7 @@ describe('phase 0 onboard foundations', () => {
         start: new Date().toISOString(),
       },
       overrideAccess: true,
+      context: { skipHouseholdGuard: true },
     })
 
     const found = await payload.find({
@@ -100,6 +102,80 @@ describe('phase 0 onboard foundations', () => {
     })
 
     expect(found.docs).toHaveLength(0)
+  })
+
+  it('auto-sets household for profile create with sole accepted membership', async () => {
+    const stamp = Date.now()
+    const user = await payload.create({
+      collection: 'users',
+      data: { email: `autoset-profile-${stamp}@test.com`, password: 'testtest' },
+    })
+    const household = await payload.create({
+      collection: 'households',
+      data: { name: 'Auto Profile House' },
+      overrideAccess: true,
+    })
+    await payload.create({
+      collection: 'memberships',
+      data: {
+        household: household.id,
+        user: user.id,
+        role: 'owner',
+        inviteStatus: 'accepted',
+      },
+      overrideAccess: true,
+    })
+
+    const profile = await payload.create({
+      collection: 'profiles',
+      data: { name: 'Auto Kid' },
+      user,
+      overrideAccess: false,
+    })
+
+    const profileHouseholdId =
+      typeof profile.household === 'string' ? profile.household : profile.household.id
+
+    expect(profileHouseholdId).toBe(household.id)
+  })
+
+  it('auto-sets household for media create with sole accepted membership', async () => {
+    const stamp = Date.now()
+    const user = await payload.create({
+      collection: 'users',
+      data: { email: `autoset-media-${stamp}@test.com`, password: 'testtest' },
+    })
+    const household = await payload.create({
+      collection: 'households',
+      data: { name: 'Auto Media House' },
+      overrideAccess: true,
+    })
+    await payload.create({
+      collection: 'memberships',
+      data: {
+        household: household.id,
+        user: user.id,
+        role: 'owner',
+        inviteStatus: 'accepted',
+      },
+      overrideAccess: true,
+    })
+
+    const media = await payload.create({
+      collection: 'media',
+      data: { alt: 'test upload' },
+      filePath: path.resolve(
+        process.cwd(),
+        'research/features/17-rewards/screenshots/lp-rewards-hero.png',
+      ),
+      user,
+      overrideAccess: false,
+    })
+
+    const mediaHouseholdId =
+      typeof media.household === 'string' ? media.household : media.household?.id
+
+    expect(mediaHouseholdId).toBe(household.id)
   })
 
   it('rejects create when user is not a member of target household', async () => {

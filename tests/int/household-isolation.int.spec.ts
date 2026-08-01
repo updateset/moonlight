@@ -45,6 +45,7 @@ describe('household isolation', () => {
         start: new Date().toISOString(),
       },
       overrideAccess: true,
+      context: { skipHouseholdGuard: true },
     })
 
     const found = await payload.find({
@@ -85,6 +86,7 @@ describe('household isolation', () => {
       collection: 'profiles',
       data: { household: household.id, name: 'Kid', starBalance: 0 },
       overrideAccess: true,
+      context: { skipHouseholdGuard: true },
     })
 
     const task = await payload.create({
@@ -96,6 +98,7 @@ describe('household isolation', () => {
         starValue: 3,
       },
       overrideAccess: true,
+      context: { skipHouseholdGuard: true },
     })
 
     await payload.create({
@@ -108,6 +111,7 @@ describe('household isolation', () => {
         status: 'complete',
       },
       overrideAccess: true,
+      context: { skipHouseholdGuard: true },
     })
 
     const ledger = await payload.find({
