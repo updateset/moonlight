@@ -396,6 +396,7 @@ button.profile-chip:focus-visible {
 
 .event-chip {
   --event-color: var(--profile-fallback);
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -409,6 +410,10 @@ button.profile-chip:focus-visible {
   font-weight: 600;
   line-height: 1.2;
   text-align: left;
+}
+
+.event-chip:is(:hover, :focus-visible) {
+  z-index: 30;
 }
 
 button.event-chip {
@@ -445,6 +450,23 @@ button.event-chip:focus-visible {
   font-size: 0.55rem;
   line-height: 1;
   color: #234f89;
+}
+
+.event-chip__countdown-tooltip {
+  position: fixed;
+  z-index: 1000;
+  transform: translate(-50%, -100%);
+  padding: 0.28rem 0.45rem;
+  border-radius: 0.35rem;
+  border: 1px solid #c5d6e8;
+  background: #0f2f4d;
+  color: #f4f8fc;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 12px color-mix(in srgb, #0f2f4d 28%, transparent);
 }
 
 .calendar-day {
@@ -745,6 +767,16 @@ button.event-chip:focus-visible {
   padding: 0;
   display: grid;
   gap: 0.45rem;
+}
+
+.calendar-schedule__row {
+  position: relative;
+  z-index: 0;
+}
+
+.calendar-schedule__row:hover,
+.calendar-schedule__row:focus-within {
+  z-index: 40;
 }
 
 .calendar-schedule__row-button {
@@ -2112,5 +2144,304 @@ button.event-chip:focus-visible {
 @media (max-width: 960px) {
   .tasks-week {
     grid-template-columns: repeat(2, minmax(14rem, 1fr));
+  }
+}
+
+.rewards-app {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.65rem;
+  overflow: auto;
+}
+
+.rewards-app__empty {
+  margin: 0;
+  border: 1px dashed var(--stage-line);
+  border-radius: 0.6rem;
+  padding: 0.75rem 0.85rem;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.72);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.rewards-app__error {
+  margin: 0;
+  border: 1px solid #efb2bb;
+  border-radius: 0.55rem;
+  padding: 0.45rem 0.6rem;
+  color: #7b1322;
+  background: #fbe8ec;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.rewards-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.65rem;
+}
+
+.rewards-overview__card {
+  border: 1px solid var(--stage-line);
+  border-radius: 0.65rem;
+  background: rgba(255, 255, 255, 0.82);
+  padding: 0.65rem;
+  display: grid;
+  gap: 0.55rem;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  box-shadow: inset 3px 0 0 var(--rewards-accent, var(--profile-fallback));
+}
+
+.rewards-overview__card:hover {
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.rewards-overview__card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.rewards-overview__identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.rewards-overview__emoji {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.rewards-overview__name {
+  font-family: 'Sora', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #1f416f;
+}
+
+.rewards-overview__balance {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.rewards-overview__no-goals {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.rewards-overview__goals {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.rewards-overview__goal {
+  display: grid;
+  gap: 0.28rem;
+}
+
+.rewards-overview__goal-label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.rewards-overview__goal-cost {
+  margin-left: auto;
+  font-size: 0.72rem;
+}
+
+.rewards-progress {
+  height: 0.45rem;
+  border-radius: 999px;
+  background: rgba(214, 226, 241, 0.9);
+  overflow: hidden;
+}
+
+.rewards-progress__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--rewards-accent, var(--profile-fallback));
+  transition: width 0.2s ease;
+}
+
+.rewards-detail {
+  display: grid;
+  gap: 0.65rem;
+  align-content: start;
+}
+
+.rewards-detail__header {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.rewards-detail__back {
+  justify-self: start;
+  border: 1px solid #b9cadf;
+  border-radius: 0.45rem;
+  padding: 0.3rem 0.55rem;
+  background: #fff;
+  color: #234f89;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rewards-detail__back:hover {
+  background: #eef4fb;
+}
+
+.rewards-detail__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.rewards-detail__title h2 {
+  margin: 0;
+  font-family: 'Sora', sans-serif;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  color: #1f416f;
+}
+
+.rewards-detail__emoji {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.rewards-detail__balance {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.rewards-detail__empty {
+  margin: 0;
+  border: 1px dashed var(--stage-line);
+  border-radius: 0.6rem;
+  padding: 0.65rem 0.75rem;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.72);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.rewards-detail__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.rewards-detail__row {
+  border: 1px solid var(--stage-line);
+  border-radius: 0.6rem;
+  background: rgba(255, 255, 255, 0.82);
+  padding: 0.55rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.rewards-detail__row-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.rewards-detail__row-label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #1f416f;
+}
+
+.rewards-detail__row-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rewards-detail__row-cost {
+  margin-left: auto;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.rewards-detail__redeem {
+  flex-shrink: 0;
+  border: 1px solid #b9cadf;
+  border-radius: 0.45rem;
+  padding: 0.35rem 0.55rem;
+  background: #fff;
+  color: #234f89;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rewards-detail__redeem:hover:not(:disabled) {
+  background: #eef4fb;
+}
+
+.rewards-detail__redeem:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.rewards-detail__adjust {
+  border: 1px solid var(--stage-line);
+  border-radius: 0.65rem;
+  background: rgba(255, 255, 255, 0.82);
+  padding: 0.65rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.rewards-detail__adjust h3 {
+  margin: 0;
+  font-size: 0.9rem;
+  font-family: 'Sora', sans-serif;
+  color: #1f416f;
+}
+
+.rewards-detail__adjust-fields {
+  display: grid;
+  grid-template-columns: minmax(7rem, 9rem) 1fr;
+  gap: 0.55rem;
+}
+
+@media (max-width: 640px) {
+  .rewards-detail__adjust-fields {
+    grid-template-columns: 1fr;
   }
 }
