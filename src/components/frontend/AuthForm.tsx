@@ -15,6 +15,7 @@ type AuthFormProps = {
   mode: AuthFormMode
   householdOnly?: boolean
   sessionEmail?: string | null
+  nextPath?: string | null
 }
 
 const INITIAL_STATE: AuthFormState = { error: null }
@@ -23,8 +24,13 @@ export function AuthForm({
   mode,
   householdOnly = false,
   sessionEmail = null,
+  nextPath = null,
 }: AuthFormProps) {
   const showHouseholdOnly = mode === 'register' && householdOnly
+  const safeNextPath =
+    nextPath && nextPath.startsWith('/') && !nextPath.startsWith('//') ? nextPath : null
+  const nextQuery =
+    safeNextPath ? `?${new URLSearchParams({ next: safeNextPath }).toString()}` : ''
 
   const [state, formAction, isPending] = useActionState(
     async (_previousState: AuthFormState, formData: FormData) => {
@@ -32,6 +38,7 @@ export function AuthForm({
         const result = await loginAction({
           email: String(formData.get('email') ?? ''),
           password: String(formData.get('password') ?? ''),
+          next: String(formData.get('next') ?? ''),
         })
 
         return { error: result?.error ?? null }
@@ -41,6 +48,7 @@ export function AuthForm({
         email: String(formData.get('email') ?? ''),
         password: String(formData.get('password') ?? ''),
         householdName: String(formData.get('householdName') ?? ''),
+        next: String(formData.get('next') ?? ''),
       })
 
       return { error: result?.error ?? null }
@@ -62,6 +70,7 @@ export function AuthForm({
       </div>
 
       <form action={formAction} className="auth-form">
+        {safeNextPath ? <input type="hidden" name="next" value={safeNextPath} /> : null}
         {mode === 'login' || !showHouseholdOnly ? (
           <>
             <div className="auth-form__field">
@@ -120,11 +129,11 @@ export function AuthForm({
         <p className="auth-card__alternate">
           {mode === 'login' ? (
             <>
-              Need an account? <Link href="/register">Register</Link>
+              Need an account? <Link href={`/register${nextQuery}`}>Register</Link>
             </>
           ) : (
             <>
-              Already have an account? <Link href="/login">Log in</Link>
+              Already have an account? <Link href={`/login${nextQuery}`}>Log in</Link>
             </>
           )}
         </p>

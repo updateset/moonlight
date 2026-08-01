@@ -18,12 +18,18 @@ type AuthActionError = { error: string }
 type LoginActionArgs = {
   email: string
   password: string
+  next?: string
 }
 
 type RegisterActionArgs = {
   email: string
   password: string
   householdName: string
+  next?: string
+}
+
+type AcceptInviteActionResult = {
+  error: string
 }
 
 type MembersActionResult = {
@@ -62,9 +68,19 @@ function normalizeColor(rawColor: string): (typeof COLOR_OPTIONS)[number] {
     : COLOR_OPTIONS[0]
 }
 
+function safeNextPath(raw: string | undefined): string | null {
+  if (!raw) return null
+  const trimmed = raw.trim()
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//')) {
+    return null
+  }
+  return trimmed
+}
+
 export async function loginAction({
   email,
   password,
+  next,
 }: LoginActionArgs): Promise<AuthActionError | void> {
   const normalizedEmail = email.trim().toLowerCase()
   if (!normalizedEmail || !password) {
@@ -85,7 +101,8 @@ export async function loginAction({
     }
 
     const membership = await getActiveHousehold(user)
-    redirect(membership ? '/' : '/register')
+    const nextPath = safeNextPath(next)
+    redirect(membership ? (nextPath ?? '/') : '/register')
   } catch (error) {
     if (isRedirectError(error)) {
       throw error
@@ -101,9 +118,11 @@ export async function registerAction({
   email,
   password,
   householdName,
+  next,
 }: RegisterActionArgs): Promise<AuthActionError | void> {
   const normalizedEmail = email.trim().toLowerCase()
   const trimmedHouseholdName = householdName.trim()
+  const nextPath = safeNextPath(next)
 
   if (!trimmedHouseholdName) {
     return { error: 'Household is required.' }
@@ -116,7 +135,7 @@ export async function registerAction({
     if (sessionUser) {
       const membership = await getActiveHousehold(sessionUser)
       if (membership) {
-        redirect('/')
+        redirect(nextPath ?? '/')
       }
 
       await runOnboard({
@@ -125,7 +144,7 @@ export async function registerAction({
         householdName: trimmedHouseholdName,
       })
 
-      redirect('/onboarding/profiles')
+      redirect(nextPath ?? '/onboarding/profiles')
     }
 
     if (!normalizedEmail) {
@@ -163,7 +182,7 @@ export async function registerAction({
       householdName: trimmedHouseholdName,
     })
 
-    redirect('/onboarding/profiles')
+    redirect(nextPath ?? '/onboarding/profiles')
   } catch (error) {
     if (isRedirectError(error)) {
       throw error
@@ -415,4 +434,69 @@ export async function createInviteAction(): Promise<CreateInviteActionResult> {
   }
 
   return { path: `/invite/${token}`, token }
+}
+
+export async function acceptInviteAction(
+  token: string,
+): Promise<AcceptInviteActionResult | void> {
+  const inviteToken = token.trim()
+  if (!inviteToken) {
+    return { error: 'Invite link is invalid.' }
+  }
+
+  const user = await getSessionUser()
+  if (!user) {
+    redirect('/login')
+  }
+
+  try {
+    const payload = await getPayload({ config })
+    const { docs } = await payload.find({
+      collection: 'memberships',
+      where: {
+        inviteToken: { equals: inviteToken },
+      },
+      limit: 1,
+      depth: 0,
+      user,
+      overrideAccess: true,
+    })
+
+    const membership = docs[0]
+    if (!membership) {
+      return { error: 'This invite link is invalid or expired.' }
+    }
+
+    const membershipUserId =
+      typeof membership.user === 'object'
+        ? (membership.user?.id ?? null)
+        : (membership.user ?? null)
+
+    if (membership.inviteStatus === 'accepted') {
+      if (membershipUserId === user.id) {
+        redirect('/')
+      }
+
+      return { error: 'This invite has already been accepted by another account.' }
+    }
+
+    await payload.update({
+      collection: 'memberships',
+      id: membership.id,
+      data: {
+        user: user.id,
+        inviteStatus: 'accepted',
+      },
+      user,
+      overrideAccess: true,
+    })
+
+    redirect('/')
+  } catch (error) {
+    if (isRedirectError(error)) {
+      throw error
+    }
+
+    return { error: messageFromError(error, 'Unable to accept invite right now.') }
+  }
 }

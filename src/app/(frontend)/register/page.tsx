@@ -4,8 +4,15 @@ import { AuthForm } from '@/components/frontend/AuthForm'
 import { DisplayShell } from '@/components/frontend/DisplayShell'
 import { getActiveHousehold, getSessionUser } from '@/lib/auth/session'
 
-export default async function RegisterPage() {
+type RegisterPageProps = {
+  searchParams?: Promise<{
+    next?: string
+  }>
+}
+
+export default async function RegisterPage({ searchParams }: RegisterPageProps) {
   const sessionUser = await getSessionUser()
+  const nextPath = (await searchParams)?.next ?? null
   const householdOnly = sessionUser
     ? !(await getActiveHousehold(sessionUser))
     : false
@@ -17,6 +24,7 @@ export default async function RegisterPage() {
           mode="register"
           householdOnly={householdOnly}
           sessionEmail={householdOnly ? sessionUser?.email ?? null : null}
+          nextPath={nextPath}
         />
       </div>
     </DisplayShell>
