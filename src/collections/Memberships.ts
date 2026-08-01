@@ -20,8 +20,15 @@ export const Memberships: CollectionConfig = {
       name: 'user',
       type: 'relationship',
       relationTo: 'users',
-      required: true,
+      required: false,
       index: true,
+      validate: (value, { data }) => {
+        const status = data?.inviteStatus ?? 'accepted'
+        if (status === 'accepted' && !value) {
+          return 'Accepted memberships require a user'
+        }
+        return true
+      },
     },
     {
       name: 'role',
