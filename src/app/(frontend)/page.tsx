@@ -3,11 +3,14 @@ import React from 'react'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
-import { CalendarApp } from '@/components/frontend/CalendarApp'
 import { DisplayShell } from '@/components/frontend/DisplayShell'
+import { HomeShell } from '@/components/frontend/HomeShell'
 import { getMonthWindow, startOfWeekSunday } from '@/lib/calendar/range'
 import type { CalendarEventDTO, CalendarProfileDTO } from '@/lib/calendar/types'
 import { requireOnboarded } from '@/lib/auth/session'
+import { dateKeyFromStored, toDateKey } from '@/lib/tasks/occurrence'
+import { mapTaskToDTO } from '@/lib/tasks/taskWrite'
+import type { TaskCompletionDTO, TaskDTO } from '@/lib/tasks/types'
 
 export default async function HomePage() {
   const { user, household } = await requireOnboarded()
@@ -19,6 +22,8 @@ export default async function HomePage() {
 
   const rangeStartIso = rangeStart.toISOString()
   const rangeEndIso = rangeEnd.toISOString()
+  const rangeStartDateKey = toDateKey(rangeStart)
+  const rangeEndDateKey = toDateKey(rangeEnd)
 
   const { docs: profiles } = await payload.find({
     collection: 'profiles',
@@ -47,6 +52,32 @@ export default async function HomePage() {
     user,
     overrideAccess: false,
   })
+  const { docs: tasks } = await payload.find({
+    collection: 'tasks',
+    where: {
+      household: { equals: household.id },
+    },
+    depth: 0,
+    limit: 200,
+    sort: '-createdAt',
+    user,
+    overrideAccess: false,
+  })
+  const { docs: completions } = await payload.find({
+    collection: 'task-completions',
+    where: {
+      and: [
+        { household: { equals: household.id } },
+        { date: { greater_than_equal: rangeStartDateKey } },
+        { date: { less_than_equal: rangeEndDateKey } },
+      ],
+    },
+    depth: 0,
+    limit: 1000,
+    sort: 'date',
+    user,
+    overrideAccess: false,
+  })
 
   const profileRows: CalendarProfileDTO[] = profiles.map((profile) => ({
     id: String(profile.id),
@@ -69,10 +100,26 @@ export default async function HomePage() {
     ),
     countdownEnabled: event.countdownEnabled ?? false,
   }))
+  const taskRows: TaskDTO[] = tasks.map(mapTaskToDTO)
+  const completionRows: TaskCompletionDTO[] = completions.map((completion) => ({
+    id: completion.id,
+    taskId: typeof completion.task === 'string' ? completion.task : completion.task.id,
+    profileId:
+      typeof completion.profile === 'string'
+        ? completion.profile
+        : completion.profile.id,
+    date: dateKeyFromStored(completion.date),
+    status: completion.status,
+  }))
 
   return (
     <DisplayShell householdName={household.name} hideProfiles>
-      <CalendarApp profiles={profileRows} initialEvents={eventRows} />
+      <HomeShell
+        profiles={profileRows}
+        initialEvents={eventRows}
+        initialTasks={taskRows}
+        initialCompletions={completionRows}
+      />
     </DisplayShell>
   )
 }

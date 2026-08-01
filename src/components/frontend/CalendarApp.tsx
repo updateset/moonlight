@@ -11,6 +11,7 @@ import {
   DayView,
   type SlotPrefill,
 } from '@/components/frontend/calendar/DayView'
+import { CreateTypePicker } from '@/components/frontend/CreateTypePicker'
 import { MonthView } from '@/components/frontend/calendar/MonthView'
 import { ScheduleView } from '@/components/frontend/calendar/ScheduleView'
 import { WeekView } from '@/components/frontend/calendar/WeekView'
@@ -26,6 +27,7 @@ import type {
 type CalendarAppProps = {
   profiles: CalendarProfileDTO[]
   initialEvents: CalendarEventDTO[]
+  onRequestCreateTask?: () => void
 }
 
 type EditorState =
@@ -167,7 +169,11 @@ function shiftFocusDate(current: Date, view: CalendarView, direction: -1 | 1): D
   }
 }
 
-export function CalendarApp({ profiles, initialEvents }: CalendarAppProps) {
+export function CalendarApp({
+  profiles,
+  initialEvents,
+  onRequestCreateTask,
+}: CalendarAppProps) {
   const [view, setView] = useState<CalendarView>('month')
   const [focusDate, setFocusDate] = useState<Date>(() => new Date())
   const [selectedProfileIds, setSelectedProfileIds] = useState<Set<string>>(
@@ -175,6 +181,7 @@ export function CalendarApp({ profiles, initialEvents }: CalendarAppProps) {
   )
   const [events, setEvents] = useState<CalendarEventDTO[]>(initialEvents)
   const [editor, setEditor] = useState<EditorState>(null)
+  const [isCreateTypePickerOpen, setIsCreateTypePickerOpen] = useState(false)
 
   const filteredEvents = useMemo(
     () =>
@@ -206,7 +213,11 @@ export function CalendarApp({ profiles, initialEvents }: CalendarAppProps) {
   }
 
   const handleCreate = () => {
-    openCreate(getDefaultCreateDraft(focusDate))
+    if (!onRequestCreateTask) {
+      openCreate(getDefaultCreateDraft(focusDate))
+      return
+    }
+    setIsCreateTypePickerOpen(true)
   }
 
   const handleSlotClick = (slot: SlotPrefill) => {
@@ -327,6 +338,19 @@ export function CalendarApp({ profiles, initialEvents }: CalendarAppProps) {
           onClose={() => setEditor(null)}
           onSaved={handleSaved}
           onDeleted={handleDeleted}
+        />
+      ) : null}
+      {isCreateTypePickerOpen ? (
+        <CreateTypePicker
+          onChooseEvent={() => {
+            setIsCreateTypePickerOpen(false)
+            openCreate(getDefaultCreateDraft(focusDate))
+          }}
+          onChooseTask={() => {
+            setIsCreateTypePickerOpen(false)
+            onRequestCreateTask?.()
+          }}
+          onClose={() => setIsCreateTypePickerOpen(false)}
         />
       ) : null}
     </div>

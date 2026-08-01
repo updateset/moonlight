@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { resolveColorOption } from '@/components/frontend/ColorSwatchPicker'
 import { ProfileChip } from '@/components/frontend/ProfileChip'
@@ -23,6 +23,7 @@ export type TasksAppProps = {
   profiles: CalendarProfileDTO[]
   initialTasks: TaskDTO[]
   initialCompletions: TaskCompletionDTO[]
+  createNonce?: number
 }
 
 type EditorState =
@@ -109,9 +110,11 @@ export function TasksApp({
   profiles,
   initialTasks,
   initialCompletions,
+  createNonce,
 }: TasksAppProps) {
   const [view, setView] = useState<TasksView>('day')
   const [focusDate, setFocusDate] = useState<Date>(() => new Date())
+  const focusDateRef = useRef(focusDate)
   const [selectedProfileIds, setSelectedProfileIds] = useState<Set<string>>(
     () => new Set(profiles.map((profile) => profile.id)),
   )
@@ -120,6 +123,7 @@ export function TasksApp({
     useState<TaskCompletionDTO[]>(initialCompletions)
   const [editor, setEditor] = useState<EditorState>(null)
   const [completionError, setCompletionError] = useState<string | null>(null)
+  focusDateRef.current = focusDate
 
   const filteredTasks = useMemo(
     () =>
@@ -181,6 +185,16 @@ export function TasksApp({
       draft: getDefaultTaskDraft(focusDate),
     })
   }
+
+  useEffect(() => {
+    if (!createNonce || createNonce <= 0) {
+      return
+    }
+    setEditor({
+      mode: 'create',
+      draft: getDefaultTaskDraft(focusDateRef.current),
+    })
+  }, [createNonce])
 
   const openEdit = (task: TaskDTO) => {
     setEditor({
