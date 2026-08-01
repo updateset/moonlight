@@ -77,6 +77,13 @@ function safeNextPath(raw: string | undefined): string | null {
   return trimmed
 }
 
+function postOnboardRedirect(nextPath: string | null): string {
+  if (nextPath?.startsWith('/invite/')) {
+    return nextPath
+  }
+  return nextPath ?? '/onboarding/profiles'
+}
+
 export async function loginAction({
   email,
   password,
@@ -102,7 +109,13 @@ export async function loginAction({
 
     const membership = await getActiveHousehold(user)
     const nextPath = safeNextPath(next)
-    redirect(membership ? (nextPath ?? '/') : '/register')
+    redirect(
+      membership
+        ? (nextPath ?? '/')
+        : nextPath
+          ? `/register?next=${encodeURIComponent(nextPath)}`
+          : '/register',
+    )
   } catch (error) {
     if (isRedirectError(error)) {
       throw error
@@ -144,7 +157,7 @@ export async function registerAction({
         householdName: trimmedHouseholdName,
       })
 
-      redirect(nextPath ?? '/onboarding/profiles')
+      redirect(postOnboardRedirect(nextPath))
     }
 
     if (!normalizedEmail) {
@@ -182,7 +195,7 @@ export async function registerAction({
       householdName: trimmedHouseholdName,
     })
 
-    redirect(nextPath ?? '/onboarding/profiles')
+    redirect(postOnboardRedirect(nextPath))
   } catch (error) {
     if (isRedirectError(error)) {
       throw error
