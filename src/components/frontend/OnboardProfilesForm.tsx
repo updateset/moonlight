@@ -60,7 +60,7 @@ export function OnboardProfilesForm({
         <input type="hidden" name="household" value={householdId} />
 
         <div className="onboard-profiles-form__rows">
-          {rows.map((row) => (
+          {rows.map((row, index) => (
             <div className="onboard-profiles-row" key={row.id}>
               <div className="auth-form__field">
                 <label htmlFor={`profile-name-${row.id}`}>Name</label>
@@ -69,7 +69,7 @@ export function OnboardProfilesForm({
                   name="name"
                   type="text"
                   autoComplete="off"
-                  required
+                  required={index === 0}
                   value={row.name}
                   onChange={(event) => {
                     const nextName = event.target.value
