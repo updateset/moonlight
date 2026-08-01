@@ -66,6 +66,54 @@ main {
   gap: 1rem;
 }
 
+.display-shell__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.settings-menu {
+  position: relative;
+}
+
+.settings-menu__trigger {
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  background: transparent;
+  color: inherit;
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font: inherit;
+}
+
+.settings-menu__list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.35rem);
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  min-width: 12rem;
+  background: var(--auth-card-bg, #fff);
+  color: var(--auth-card-fg, #1a1a1a);
+  border-radius: 0.5rem;
+  box-shadow: 0 8px 24px color-mix(in srgb, #000 18%, transparent);
+  z-index: 20;
+}
+
+.settings-menu__item {
+  display: block;
+  padding: 0.55rem 0.75rem;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 0.35rem;
+}
+
+.settings-menu__item:hover,
+.settings-menu__item:focus-visible {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
 .display-shell__title-group h1 {
   font-family: 'Sora', sans-serif;
   letter-spacing: -0.025em;
@@ -110,6 +158,203 @@ main {
   font-weight: 600;
   font-size: 0.82rem;
   line-height: 1;
+}
+
+button.profile-chip {
+  margin: 0;
+  font: inherit;
+  cursor: pointer;
+  appearance: none;
+}
+
+button.profile-chip:focus-visible {
+  outline: 2px solid #7aa5d8;
+  outline-offset: 2px;
+}
+
+.profile-chip--muted {
+  color: var(--text-muted);
+  border-color: color-mix(in srgb, var(--profile-color) 28%, #b9cadf);
+  background: color-mix(in srgb, var(--profile-color) 10%, white);
+  opacity: 0.82;
+}
+
+.calendar-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.15rem 0.05rem 0.35rem;
+}
+
+.calendar-toolbar__views {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--stage-line);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.calendar-toolbar__view-tab {
+  border: 0;
+  border-radius: 0.45rem;
+  padding: 0.38rem 0.72rem;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.calendar-toolbar__view-tab:hover {
+  color: var(--text-primary);
+  background: rgba(216, 227, 245, 0.55);
+}
+
+.calendar-toolbar__view-tab:focus-visible {
+  outline: 2px solid #7aa5d8;
+  outline-offset: 1px;
+}
+
+.calendar-toolbar__view-tab--active {
+  color: #072341;
+  background: #dce8f7;
+  box-shadow: inset 0 0 0 1px #b9cadf;
+}
+
+.calendar-toolbar__period {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  flex: 1;
+  justify-content: center;
+}
+
+.calendar-toolbar__nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.calendar-toolbar__nav-btn,
+.calendar-toolbar__today-btn {
+  border: 1px solid var(--stage-line);
+  border-radius: 0.45rem;
+  padding: 0.32rem 0.55rem;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+}
+
+.calendar-toolbar__nav-btn {
+  min-width: 2rem;
+  padding-inline: 0.45rem;
+  font-family: 'Sora', sans-serif;
+  line-height: 1;
+}
+
+.calendar-toolbar__nav-btn:hover,
+.calendar-toolbar__today-btn:hover {
+  background: #eef4fb;
+}
+
+.calendar-toolbar__nav-btn:focus-visible,
+.calendar-toolbar__today-btn:focus-visible,
+.calendar-toolbar__create:focus-visible {
+  outline: 2px solid #7aa5d8;
+  outline-offset: 2px;
+}
+
+.calendar-toolbar__label {
+  margin: 0;
+  font-family: 'Sora', sans-serif;
+  font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.calendar-toolbar__create {
+  border: 0;
+  border-radius: 0.55rem;
+  width: 2.35rem;
+  height: 2.35rem;
+  font-family: 'Sora', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+  background: #2a486d;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(15, 28, 47, 0.18);
+}
+
+.calendar-toolbar__create:hover {
+  background: #234f89;
+}
+
+.event-chip {
+  --event-color: var(--profile-fallback);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  border-radius: 0.4rem;
+  padding: 0.22rem 0.45rem;
+  border: 1px solid color-mix(in srgb, var(--event-color) 50%, #385673);
+  background: color-mix(in srgb, var(--event-color) 22%, white);
+  color: #072341;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+}
+
+button.event-chip {
+  margin: 0;
+  font: inherit;
+  cursor: pointer;
+  appearance: none;
+}
+
+button.event-chip:hover {
+  background: color-mix(in srgb, var(--event-color) 32%, white);
+}
+
+button.event-chip:focus-visible {
+  outline: 2px solid #7aa5d8;
+  outline-offset: 1px;
+}
+
+.event-chip__time {
+  flex-shrink: 0;
+  color: color-mix(in srgb, var(--event-color) 35%, #234f89);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.event-chip__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.event-chip__countdown {
+  flex-shrink: 0;
+  font-size: 0.55rem;
+  line-height: 1;
+  color: #234f89;
 }
 
 .display-shell__stage {
@@ -201,10 +446,38 @@ main {
   gap: 0.35rem;
 }
 
-.auth-form__field label {
+.auth-form__field label,
+.auth-form__field-label {
   font-size: 0.88rem;
   font-weight: 600;
   color: var(--text-primary);
+}
+
+.color-swatch-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.55rem;
+}
+
+.color-swatch-picker__swatch {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #b9cadf;
+  padding: 0;
+  cursor: pointer;
+}
+
+.color-swatch-picker__swatch:focus-visible {
+  outline: 2px solid #7aa5d8;
+  outline-offset: 2px;
+}
+
+.color-swatch-picker__swatch--selected {
+  box-shadow: 0 0 0 2px #234f89;
 }
 
 .auth-form__field input {
@@ -393,7 +666,10 @@ main {
 .members-settings-card__heading h2,
 .members-settings-form h3,
 .members-settings-list h3,
-.members-settings-invite h3 {
+.members-settings-access h3,
+.members-settings-invite h3,
+.members-settings-invite h4,
+.members-settings-access h4 {
   margin: 0;
   font-family: 'Sora', sans-serif;
   letter-spacing: -0.02em;
@@ -410,6 +686,60 @@ main {
 .members-settings-invite {
   display: grid;
   gap: 0.75rem;
+}
+
+.members-settings-access {
+  display: grid;
+  gap: 0.9rem;
+  padding-top: 0.35rem;
+}
+
+.members-settings-access__block {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.members-settings-access__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.members-settings-access__item {
+  border: 1px solid var(--stage-line);
+  border-radius: 0.65rem;
+  padding: 0.6rem 0.65rem;
+  background: rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+
+.members-settings-access__identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.members-settings-access__badge {
+  border-radius: 999px;
+  border: 1px solid var(--stage-line);
+  padding: 0.15rem 0.55rem;
+  font-size: 0.77rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  background: #f4f8fd;
+}
+
+.members-settings-access__note {
+  margin: 0;
+  color: var(--text-muted);
 }
 
 .members-settings-grid {
