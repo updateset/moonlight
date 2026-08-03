@@ -33,7 +33,7 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
     : false
 
   return (
-    <DisplayShell householdName="Skylight" profiles={[]}>
+    <DisplayShell householdName="Moonlight" profiles={[]}>
       <div className="auth-stage">
         <AuthForm
           mode="register"

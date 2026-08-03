@@ -32,8 +32,11 @@ type TasksWeekViewProps = {
   ) => void
 }
 
-const dayNameFormatter = new Intl.DateTimeFormat(undefined, { weekday: 'short' })
-const dayNumberFormatter = new Intl.DateTimeFormat(undefined, { day: 'numeric' })
+const dayHeaderFormatter = new Intl.DateTimeFormat(undefined, {
+  weekday: 'long',
+  month: 'short',
+  day: 'numeric',
+})
 
 function completionKey(taskId: string, profileId: string, dateKey: string): string {
   return `${taskId}:${profileId}:${dateKey}`
@@ -98,8 +101,7 @@ export function TasksWeekView({
         return (
           <article key={dateKey} className="tasks-week__day">
             <header className="tasks-week__day-header">
-              <span>{dayNameFormatter.format(day)}</span>
-              <strong>{dayNumberFormatter.format(day)}</strong>
+              <h3 className="tasks-week__day-title">{dayHeaderFormatter.format(day)}</h3>
             </header>
 
             <div className="tasks-week__day-list">

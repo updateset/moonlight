@@ -30,6 +30,8 @@ export type TaskDraft = {
   timeOfDay: 'morning' | 'afternoon' | 'evening' | ''
   habitTracking: boolean
   starValue: number
+  notifyEnabled: boolean
+  notifyMinutesBefore: number
 }
 
 export type TaskEditorProps = {
@@ -67,6 +69,10 @@ function draftToWriteInput(draft: TaskDraft): TaskWriteInput {
     timeOfDay: draft.kind === 'routine' ? draft.timeOfDay || null : null,
     habitTracking: draft.kind === 'routine' ? draft.habitTracking : false,
     starValue,
+    notifyEnabled: draft.kind === 'chore' ? draft.notifyEnabled : false,
+    notifyMinutesBefore: Number.isFinite(draft.notifyMinutesBefore)
+      ? Math.max(0, Math.floor(draft.notifyMinutesBefore))
+      : 15,
   }
 }
 
@@ -318,27 +324,62 @@ export function TaskEditor({
           </fieldset>
 
           {form.kind === 'chore' ? (
-            <div className="task-editor__row">
-              <div className="auth-form__field">
-                <label htmlFor="task-editor-due-date">Due date</label>
-                <input
-                  id="task-editor-due-date"
-                  type="date"
-                  value={form.dueDate ?? ''}
-                  onChange={(event) => updateForm({ dueDate: event.target.value || null })}
-                />
+            <>
+              <div className="task-editor__row">
+                <div className="auth-form__field">
+                  <label htmlFor="task-editor-due-date">Due date</label>
+                  <input
+                    id="task-editor-due-date"
+                    type="date"
+                    value={form.dueDate ?? ''}
+                    onChange={(event) => updateForm({ dueDate: event.target.value || null })}
+                  />
+                </div>
+
+                <div className="auth-form__field">
+                  <label htmlFor="task-editor-due-time">Due time</label>
+                  <input
+                    id="task-editor-due-time"
+                    type="time"
+                    value={form.dueTime}
+                    onChange={(event) => updateForm({ dueTime: event.target.value })}
+                  />
+                </div>
               </div>
 
               <div className="auth-form__field">
-                <label htmlFor="task-editor-due-time">Due time</label>
-                <input
-                  id="task-editor-due-time"
-                  type="time"
-                  value={form.dueTime}
-                  onChange={(event) => updateForm({ dueTime: event.target.value })}
-                />
+                <label className="task-editor__checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={form.notifyEnabled}
+                    onChange={(event) => updateForm({ notifyEnabled: event.target.checked })}
+                  />
+                  Notify assignees before this chore
+                </label>
               </div>
-            </div>
+
+              {form.notifyEnabled ? (
+                <div className="auth-form__field">
+                  <label htmlFor="task-editor-notify-minutes">Minutes before due</label>
+                  <input
+                    id="task-editor-notify-minutes"
+                    type="number"
+                    min={0}
+                    step={1}
+                    value={form.notifyMinutesBefore}
+                    onChange={(event) =>
+                      updateForm({ notifyMinutesBefore: Number(event.target.value) })
+                    }
+                  />
+                </div>
+              ) : null}
+
+              {form.notifyEnabled && !form.dueDate ? (
+                <p className="task-editor__assignees-empty">
+                  Set a due date so assignees know when to be notified.
+                </p>
+              ) : null}
+            </>
           ) : (
             <>
               <div className="auth-form__field">

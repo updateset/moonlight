@@ -6,7 +6,8 @@ import type { Household, Membership, User } from '@/payload-types'
 
 export async function getSessionUser(): Promise<User | null> {
   const headers = await getHeaders()
-  const payload = await getPayload({ config: await config })
+  // cron: true enables jobs.autoRun (periodic Google Calendar sync) in this process.
+  const payload = await getPayload({ config: await config, cron: true })
   const { user } = await payload.auth({ headers })
   return (user as User) ?? null
 }
@@ -16,7 +17,7 @@ export async function getActiveHousehold(user: User): Promise<{
   role: Membership['role']
   membership: Membership
 } | null> {
-  const payload = await getPayload({ config: await config })
+  const payload = await getPayload({ config: await config, cron: true })
   const { docs } = await payload.find({
     collection: 'memberships',
     where: {

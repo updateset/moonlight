@@ -1,4 +1,4 @@
-# Payload Data Architecture Design — Skylight Calendar Web App
+# Payload Data Architecture Design — Moonlight Calendar Web App
 
 **Date:** 2026-07-31  
 **Status:** Approved for implementation planning  

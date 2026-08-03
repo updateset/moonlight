@@ -26,6 +26,7 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(dirname),
   },
+  allowedDevOrigins: ['100.121.161.120'],
 }
 
 export default withPayload(nextConfig, { devBundleServerPackages: false })

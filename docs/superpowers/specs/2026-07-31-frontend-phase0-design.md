@@ -7,7 +7,7 @@
 
 ## Goal
 
-Define the phased frontend build order for the Skylight calendar web app, and specify Phase 0 (auth, household onboarding, profiles, stub invites, display shell) in enough detail to write an implementation plan.
+Define the phased frontend build order for the Moonlight calendar web app, and specify Phase 0 (auth, household onboarding, profiles, stub invites, display shell) in enough detail to write an implementation plan.
 
 ## Decisions
 

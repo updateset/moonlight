@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import { resolveColorOption } from '@/components/frontend/ColorSwatchPicker'
 import {
@@ -18,7 +18,12 @@ import { WeekView } from '@/components/frontend/calendar/WeekView'
 import { EventEditor, type EventDraft } from '@/components/frontend/EventEditor'
 import { ProfileChip } from '@/components/frontend/ProfileChip'
 import { COLOR_OPTIONS } from '@/fields/color'
-import { isEventVisibleForProfiles } from '@/lib/calendar/range'
+import { expandWorkSchedule } from '@/lib/calendar/expandWorkSchedule'
+import {
+  getMonthWindow,
+  isEventVisibleForProfiles,
+  startOfWeekSunday,
+} from '@/lib/calendar/range'
 import type {
   CalendarEventDTO,
   CalendarProfileDTO,
@@ -78,6 +83,8 @@ function getDefaultCreateDraft(focusDate: Date): EventDraft {
     color,
     assigneeIds: [],
     countdownEnabled: false,
+    notifyEnabled: false,
+    notifyMinutesBefore: 15,
   }
 }
 
@@ -96,6 +103,8 @@ function slotToDraft(slot: SlotPrefill): EventDraft {
     color,
     assigneeIds: [],
     countdownEnabled: false,
+    notifyEnabled: false,
+    notifyMinutesBefore: 15,
   }
 }
 
@@ -110,6 +119,8 @@ function eventToDraft(event: CalendarEventDTO): EventDraft {
     color: resolveColorOption(event.color ?? COLOR_OPTIONS[0]),
     assigneeIds: event.assignees,
     countdownEnabled: event.countdownEnabled,
+    notifyEnabled: event.notifyEnabled,
+    notifyMinutesBefore: event.notifyMinutesBefore,
   }
 }
 
@@ -169,6 +180,31 @@ function shiftFocusDate(current: Date, view: CalendarView, direction: -1 | 1): D
   }
 }
 
+function getWorkExpandRange(view: CalendarView, focusDate: Date): { start: Date; end: Date } {
+  if (view === 'day') {
+    const start = new Date(focusDate.getFullYear(), focusDate.getMonth(), focusDate.getDate())
+    const end = new Date(start)
+    end.setHours(23, 59, 59, 999)
+    return { start, end }
+  }
+
+  if (view === 'week') {
+    const start = startOfWeekSunday(focusDate)
+    const end = new Date(start)
+    end.setDate(end.getDate() + 6)
+    end.setHours(23, 59, 59, 999)
+    return { start, end }
+  }
+
+  // month + schedule: cover the full 6-week month grid around focusDate
+  const { rangeStart } = getMonthWindow(focusDate)
+  const start = startOfWeekSunday(rangeStart)
+  const end = new Date(start)
+  end.setDate(end.getDate() + 41)
+  end.setHours(23, 59, 59, 999)
+  return { start, end }
+}
+
 export function CalendarApp({
   profiles,
   initialEvents,
@@ -179,16 +215,36 @@ export function CalendarApp({
   const [selectedProfileIds, setSelectedProfileIds] = useState<Set<string>>(
     () => new Set(profiles.map((profile) => profile.id)),
   )
-  const [events, setEvents] = useState<CalendarEventDTO[]>(initialEvents)
+  const [events, setEvents] = useState<CalendarEventDTO[]>(() =>
+    initialEvents.filter((event) => event.kind !== 'work'),
+  )
   const [editor, setEditor] = useState<EditorState>(null)
   const [isCreateTypePickerOpen, setIsCreateTypePickerOpen] = useState(false)
 
+  useEffect(() => {
+    setEvents(initialEvents.filter((event) => event.kind !== 'work'))
+  }, [initialEvents])
+
+  const workEvents = useMemo(() => {
+    const { start, end } = getWorkExpandRange(view, focusDate)
+    return expandWorkSchedule(
+      profiles.map((profile) => ({
+        id: profile.id,
+        name: profile.name,
+        color: profile.color,
+        workSchedule: profile.workSchedule ?? [],
+      })),
+      start,
+      end,
+    )
+  }, [profiles, view, focusDate])
+
   const filteredEvents = useMemo(
     () =>
-      events.filter((event) =>
+      [...events, ...workEvents].filter((event) =>
         isEventVisibleForProfiles(event, selectedProfileIds),
       ),
-    [events, selectedProfileIds],
+    [events, workEvents, selectedProfileIds],
   )
 
   const periodLabel = useMemo(
@@ -226,7 +282,7 @@ export function CalendarApp({
 
   const handleEventClick = (eventId: string) => {
     const event = events.find((candidate) => candidate.id === eventId)
-    if (!event) {
+    if (!event || event.kind === 'work') {
       return
     }
     setEditor({
@@ -308,6 +364,10 @@ export function CalendarApp({
           profiles={profiles}
           onSlotClick={handleSlotClick}
           onEventClick={handleEventClick}
+          onDayClick={(day) => {
+            setFocusDate(day)
+            setView('day')
+          }}
         />
       ) : null}
       {view === 'month' ? (
@@ -317,6 +377,10 @@ export function CalendarApp({
           profiles={profiles}
           onSlotClick={handleSlotClick}
           onEventClick={handleEventClick}
+          onDayClick={(day) => {
+            setFocusDate(day)
+            setView('day')
+          }}
         />
       ) : null}
       {view === 'schedule' ? (

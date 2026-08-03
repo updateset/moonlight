@@ -88,6 +88,7 @@ export interface Config {
     albums: Album;
     'io-jobs': IoJob;
     'payload-kv': PayloadKv;
+    'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -180,6 +181,7 @@ export interface Config {
     albums: AlbumsSelect<false> | AlbumsSelect<true>;
     'io-jobs': IoJobsSelect<false> | IoJobsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
+    'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -188,15 +190,26 @@ export interface Config {
     defaultIDType: string;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'payload-jobs-stats': PayloadJobsStat;
+  };
+  globalsSelect: {
+    'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
   };
   user: User;
   jobs: {
-    tasks: unknown;
+    tasks: {
+      syncGoogleCalendar: TaskSyncGoogleCalendar;
+      sendDueNotifications: TaskSendDueNotifications;
+      inline: {
+        input: unknown;
+        output: unknown;
+      };
+    };
     workflows: unknown;
   };
 }
@@ -377,6 +390,32 @@ export interface Profile {
    * Cached balance; source of truth is star-ledger.
    */
   starBalance?: number | null;
+  ntfy?: {
+    enabled?: boolean | null;
+    serverUrl?: string | null;
+    topic?: string | null;
+    /**
+     * Optional Bearer token for private topics.
+     */
+    accessToken?: string | null;
+  };
+  workSchedule?:
+    | {
+        /**
+         * JS getDay(): Sunday=0 … Saturday=6
+         */
+        day: '0' | '1' | '2' | '3' | '4' | '5' | '6';
+        /**
+         * Local wall-clock HH:mm (e.g. 09:00)
+         */
+        startTime: string;
+        /**
+         * Local wall-clock HH:mm (e.g. 17:00). Must be after startTime.
+         */
+        endTime: string;
+        id?: string | null;
+      }[]
+    | null;
   relatedEvents?: {
     docs?: (string | Event)[];
     hasNextPage?: boolean;
@@ -421,6 +460,18 @@ export interface Event {
   notes?: string | null;
   assignees?: (string | Profile)[] | null;
   countdownEnabled?: boolean | null;
+  /**
+   * Notify assignees before this event.
+   */
+  notifyEnabled?: boolean | null;
+  /**
+   * Minutes before start.
+   */
+  notifyMinutesBefore?: number | null;
+  /**
+   * Set automatically when a notification is sent.
+   */
+  notifySentAt?: string | null;
   source?: ('local' | 'synced' | 'imported') | null;
   externalId?: string | null;
   syncedCalendar?: (string | null) | SyncedCalendar;
@@ -436,8 +487,34 @@ export interface SyncedCalendar {
   household: string | Household;
   provider: 'google' | 'apple' | 'outlook' | 'yahoo' | 'cozi' | 'readdle' | 'public-link' | 'other';
   label: string;
+  /**
+   * Calendar face that receives synced events (required for Google OAuth).
+   */
+  profile?: (string | null) | Profile;
   publicLink?: string | null;
+  /**
+   * Provider calendar id (Google defaults to primary).
+   */
+  externalCalendarId?: string | null;
   active?: boolean | null;
+  /**
+   * User who authorized the connection.
+   */
+  connectedBy?: (string | null) | User;
+  lastSyncedAt?: string | null;
+  lastSyncError?: string | null;
+  /**
+   * OAuth credentials — managed by connectors, not manual edit.
+   */
+  oauth?: {
+    accessToken?: string | null;
+    refreshToken?: string | null;
+    tokenExpiresAt?: string | null;
+    /**
+     * Google incremental sync token.
+     */
+    syncToken?: string | null;
+  };
   relatedEvents?: {
     docs?: (string | Event)[];
     hasNextPage?: boolean;
@@ -475,6 +552,18 @@ export interface Task {
   timeOfDay?: ('morning' | 'afternoon' | 'evening') | null;
   habitTracking?: boolean | null;
   starValue?: number | null;
+  /**
+   * Notify assignees before this task.
+   */
+  notifyEnabled?: boolean | null;
+  /**
+   * Minutes before due.
+   */
+  notifyMinutesBefore?: number | null;
+  /**
+   * Set automatically when a notification is sent.
+   */
+  notifySentAt?: string | null;
   relatedTaskCompletions?: {
     docs?: (string | TaskCompletion)[];
     hasNextPage?: boolean;
@@ -804,6 +893,107 @@ export interface PayloadKv {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs".
+ */
+export interface PayloadJob {
+  id: string;
+  /**
+   * Input data provided to the job
+   */
+  input?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  taskStatus?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  completedAt?: string | null;
+  totalTried?: number | null;
+  /**
+   * If hasError is true this job will not be retried
+   */
+  hasError?: boolean | null;
+  /**
+   * If hasError is true, this is the error that caused it
+   */
+  error?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Task execution log
+   */
+  log?:
+    | {
+        executedAt: string;
+        completedAt: string;
+        taskSlug: 'inline' | 'syncGoogleCalendar' | 'sendDueNotifications';
+        taskID: string;
+        input?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        output?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        state: 'failed' | 'succeeded';
+        error?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  taskSlug?: ('inline' | 'syncGoogleCalendar' | 'sendDueNotifications') | null;
+  queue?: string | null;
+  waitUntil?: string | null;
+  processing?: boolean | null;
+  meta?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
@@ -1027,6 +1217,22 @@ export interface ProfilesSelect<T extends boolean = true> {
   emoji?: T;
   user?: T;
   starBalance?: T;
+  ntfy?:
+    | T
+    | {
+        enabled?: T;
+        serverUrl?: T;
+        topic?: T;
+        accessToken?: T;
+      };
+  workSchedule?:
+    | T
+    | {
+        day?: T;
+        startTime?: T;
+        endTime?: T;
+        id?: T;
+      };
   relatedEvents?: T;
   relatedTasks?: T;
   relatedTaskCompletions?: T;
@@ -1066,8 +1272,21 @@ export interface SyncedCalendarsSelect<T extends boolean = true> {
   household?: T;
   provider?: T;
   label?: T;
+  profile?: T;
   publicLink?: T;
+  externalCalendarId?: T;
   active?: T;
+  connectedBy?: T;
+  lastSyncedAt?: T;
+  lastSyncError?: T;
+  oauth?:
+    | T
+    | {
+        accessToken?: T;
+        refreshToken?: T;
+        tokenExpiresAt?: T;
+        syncToken?: T;
+      };
   relatedEvents?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1087,6 +1306,9 @@ export interface EventsSelect<T extends boolean = true> {
   notes?: T;
   assignees?: T;
   countdownEnabled?: T;
+  notifyEnabled?: T;
+  notifyMinutesBefore?: T;
+  notifySentAt?: T;
   source?: T;
   externalId?: T;
   syncedCalendar?: T;
@@ -1117,6 +1339,9 @@ export interface TasksSelect<T extends boolean = true> {
   timeOfDay?: T;
   habitTracking?: T;
   starValue?: T;
+  notifyEnabled?: T;
+  notifyMinutesBefore?: T;
+  notifySentAt?: T;
   relatedTaskCompletions?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1292,6 +1517,38 @@ export interface PayloadKvSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs_select".
+ */
+export interface PayloadJobsSelect<T extends boolean = true> {
+  input?: T;
+  taskStatus?: T;
+  completedAt?: T;
+  totalTried?: T;
+  hasError?: T;
+  error?: T;
+  log?:
+    | T
+    | {
+        executedAt?: T;
+        completedAt?: T;
+        taskSlug?: T;
+        taskID?: T;
+        input?: T;
+        output?: T;
+        state?: T;
+        error?: T;
+        id?: T;
+      };
+  taskSlug?: T;
+  queue?: T;
+  waitUntil?: T;
+  processing?: T;
+  meta?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents_select".
  */
 export interface PayloadLockedDocumentsSelect<T extends boolean = true> {
@@ -1324,6 +1581,34 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs-stats".
+ */
+export interface PayloadJobsStat {
+  id: string;
+  stats?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs-stats_select".
+ */
+export interface PayloadJobsStatsSelect<T extends boolean = true> {
+  stats?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections_widget".
  */
 export interface CollectionsWidget {
@@ -1331,6 +1616,32 @@ export interface CollectionsWidget {
     [k: string]: unknown;
   };
   width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSyncGoogleCalendar".
+ */
+export interface TaskSyncGoogleCalendar {
+  input: {
+    syncedCalendarId?: string | null;
+  };
+  output: {
+    synced?: number | null;
+    failed?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSendDueNotifications".
+ */
+export interface TaskSendDueNotifications {
+  input?: unknown;
+  output: {
+    eventsNotified?: number | null;
+    tasksNotified?: number | null;
+    sends?: number | null;
+    failures?: number | null;
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

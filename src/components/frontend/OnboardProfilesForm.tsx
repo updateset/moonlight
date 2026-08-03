@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from 'react'
 
+import { ColorSwatchPicker } from '@/components/frontend/ColorSwatchPicker'
 import { COLOR_OPTIONS } from '@/fields/color'
 import {
   createOnboardingProfilesAction,
@@ -84,30 +85,19 @@ export function OnboardProfilesForm({
                 />
               </div>
 
-              <div className="auth-form__field">
-                <label htmlFor={`profile-color-${row.id}`}>Color</label>
-                <select
-                  id={`profile-color-${row.id}`}
-                  name="color"
-                  value={row.color}
-                  onChange={(event) => {
-                    const nextColor = event.target.value as (typeof COLOR_OPTIONS)[number]
-                    setRows((previousRows) =>
-                      previousRows.map((previousRow) =>
-                        previousRow.id === row.id
-                          ? { ...previousRow, color: nextColor }
-                          : previousRow,
-                      ),
-                    )
-                  }}
-                >
-                  {COLOR_OPTIONS.map((colorValue) => (
-                    <option key={colorValue} value={colorValue}>
-                      {colorValue}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <ColorSwatchPicker
+                id={`profile-color-${row.id}`}
+                value={row.color}
+                onChange={(nextColor) => {
+                  setRows((previousRows) =>
+                    previousRows.map((previousRow) =>
+                      previousRow.id === row.id
+                        ? { ...previousRow, color: nextColor }
+                        : previousRow,
+                    ),
+                  )
+                }}
+              />
 
               <div className="auth-form__field">
                 <label htmlFor={`profile-emoji-${row.id}`}>Emoji (optional)</label>

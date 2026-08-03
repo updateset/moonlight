@@ -13,6 +13,8 @@ export type EventWriteInput = {
   notes?: string | null
   assigneeIds?: string[]
   countdownEnabled?: boolean
+  notifyEnabled?: boolean
+  notifyMinutesBefore?: number
 }
 
 function normalizeColor(rawColor: string): (typeof COLOR_OPTIONS)[number] {
@@ -42,6 +44,13 @@ export function validateEventWrite(input: EventWriteInput): string | null {
     }
   }
 
+  if (
+    input.notifyMinutesBefore != null &&
+    (typeof input.notifyMinutesBefore !== 'number' || input.notifyMinutesBefore < 0)
+  ) {
+    return 'Notify minutes must be 0 or greater.'
+  }
+
   return null
 }
 
@@ -61,6 +70,8 @@ export function mapEventToDTO(doc: Event): CalendarEventDTO {
     notes: doc.notes ?? null,
     assignees,
     countdownEnabled: doc.countdownEnabled ?? false,
+    notifyEnabled: doc.notifyEnabled ?? false,
+    notifyMinutesBefore: doc.notifyMinutesBefore ?? 15,
   }
 }
 
@@ -82,6 +93,8 @@ function buildEventData(input: EventWriteInput, householdId: string) {
     notes: input.notes?.trim() || null,
     assignees: input.assigneeIds ?? [],
     countdownEnabled: input.countdownEnabled ?? false,
+    notifyEnabled: input.notifyEnabled ?? false,
+    notifyMinutesBefore: input.notifyMinutesBefore ?? 15,
     source: 'local' as const,
   }
 }

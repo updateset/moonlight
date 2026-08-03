@@ -26,6 +26,8 @@ export type EventDraft = {
   color: string
   assigneeIds: string[]
   countdownEnabled: boolean
+  notifyEnabled: boolean
+  notifyMinutesBefore: number
 }
 
 export type EventEditorProps = {
@@ -100,6 +102,10 @@ function draftToWriteInput(draft: EventDraft): EventWriteInput {
     color: draft.color,
     assigneeIds: draft.assigneeIds,
     countdownEnabled: draft.countdownEnabled,
+    notifyEnabled: draft.notifyEnabled,
+    notifyMinutesBefore: Number.isFinite(draft.notifyMinutesBefore)
+      ? Math.max(0, Math.floor(draft.notifyMinutesBefore))
+      : 15,
   }
 }
 
@@ -374,6 +380,33 @@ export function EventEditor({
               Show countdown
             </label>
           </div>
+
+          <div className="auth-form__field">
+            <label className="event-editor__checkbox-label">
+              <input
+                type="checkbox"
+                checked={form.notifyEnabled}
+                onChange={(event) => updateForm({ notifyEnabled: event.target.checked })}
+              />
+              Notify assignees before this event
+            </label>
+          </div>
+
+          {form.notifyEnabled ? (
+            <div className="auth-form__field">
+              <label htmlFor="event-editor-notify-minutes">Minutes before start</label>
+              <input
+                id="event-editor-notify-minutes"
+                type="number"
+                min={0}
+                step={1}
+                value={form.notifyMinutesBefore}
+                onChange={(event) =>
+                  updateForm({ notifyMinutesBefore: Number(event.target.value) })
+                }
+              />
+            </div>
+          ) : null}
 
           {error ? <p className="auth-form__error">{error}</p> : null}
 

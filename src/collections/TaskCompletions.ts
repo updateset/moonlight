@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { authenticated, householdContentAccess } from '../access/householdAccess'
 import { householdField } from '../fields/household'
+import { withRelatedTabs } from '../fields/withRelatedTabs'
 import { householdCreateGuard } from '../hooks/householdCreateGuard'
 
 function relationId(value: unknown): string | undefined {
@@ -89,60 +90,71 @@ export const TaskCompletions: CollectionConfig = {
       },
     ],
   },
-  fields: [
-    householdField(),
-    {
-      name: 'task',
-      type: 'relationship',
-      relationTo: 'tasks',
-      required: true,
-      filterOptions: ({ data }) => {
-        const householdId =
-          typeof data?.household === 'string'
-            ? data.household
-            : data?.household && typeof data.household === 'object' && 'id' in data.household
-              ? data.household.id
-              : undefined
+  fields: withRelatedTabs({
+    details: [
+      householdField(),
+      {
+        name: 'task',
+        type: 'relationship',
+        relationTo: 'tasks',
+        required: true,
+        filterOptions: ({ data }) => {
+          const householdId =
+            typeof data?.household === 'string'
+              ? data.household
+              : data?.household && typeof data.household === 'object' && 'id' in data.household
+                ? data.household.id
+                : undefined
 
-        if (!householdId) return true
-        return { household: { equals: householdId } }
+          if (!householdId) return true
+          return { household: { equals: householdId } }
+        },
       },
-    },
-    {
-      name: 'profile',
-      type: 'relationship',
-      relationTo: 'profiles',
-      required: true,
-      filterOptions: ({ data }) => {
-        const householdId =
-          typeof data?.household === 'string'
-            ? data.household
-            : data?.household && typeof data.household === 'object' && 'id' in data.household
-              ? data.household.id
-              : undefined
+      {
+        name: 'profile',
+        type: 'relationship',
+        relationTo: 'profiles',
+        required: true,
+        filterOptions: ({ data }) => {
+          const householdId =
+            typeof data?.household === 'string'
+              ? data.household
+              : data?.household && typeof data.household === 'object' && 'id' in data.household
+                ? data.household.id
+                : undefined
 
-        if (!householdId) return true
-        return { household: { equals: householdId } }
+          if (!householdId) return true
+          return { household: { equals: householdId } }
+        },
       },
-    },
-    {
-      name: 'date',
-      type: 'date',
-      required: true,
-      admin: {
-        date: { pickerAppearance: 'dayOnly' },
+      {
+        name: 'date',
+        type: 'date',
+        required: true,
+        admin: {
+          date: { pickerAppearance: 'dayOnly' },
+        },
       },
-    },
-    {
-      name: 'status',
-      type: 'select',
-      required: true,
-      defaultValue: 'incomplete',
-      options: [
-        { label: 'Complete', value: 'complete' },
-        { label: 'Skipped', value: 'skipped' },
-        { label: 'Incomplete', value: 'incomplete' },
-      ],
-    },
-  ],
+      {
+        name: 'status',
+        type: 'select',
+        required: true,
+        defaultValue: 'incomplete',
+        options: [
+          { label: 'Complete', value: 'complete' },
+          { label: 'Skipped', value: 'skipped' },
+          { label: 'Incomplete', value: 'incomplete' },
+        ],
+      },
+    ],
+    related: [
+      {
+        label: 'Star Ledger',
+        name: 'relatedStarLedger',
+        collection: 'star-ledger',
+        on: 'taskCompletion',
+        defaultColumns: ['profile', 'delta', 'reason', 'createdAt'],
+      },
+    ],
+  }),
 }

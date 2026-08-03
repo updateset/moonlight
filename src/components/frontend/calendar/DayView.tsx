@@ -2,6 +2,7 @@
 
 import { EventChip } from '@/components/frontend/calendar/EventChip'
 import { eventOverlapsRange, resolveEventColor } from '@/lib/calendar/range'
+import { eventTimeRangeLabel, layoutTimedEventsForDay } from '@/lib/calendar/timedLayout'
 import type { CalendarEventDTO, CalendarProfileDTO } from '@/lib/calendar/types'
 
 export type SlotPrefill = { start: string; end?: string | null; allDay: boolean }
@@ -21,10 +22,6 @@ const hourLabelFormatter = new Intl.DateTimeFormat(undefined, {
   hour: 'numeric',
   minute: '2-digit',
 })
-const timeLabelFormatter = new Intl.DateTimeFormat(undefined, {
-  hour: 'numeric',
-  minute: '2-digit',
-})
 
 function startOfDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate())
@@ -34,20 +31,12 @@ function startOfHour(date: Date, hour: number): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate(), hour, 0, 0, 0)
 }
 
-function isSameLocalDay(a: Date, b: Date): boolean {
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  )
-}
-
 function getHourLabel(dayStart: Date, hour: number): string {
   return hourLabelFormatter.format(startOfHour(dayStart, hour))
 }
 
 function getTimeLabel(event: CalendarEventDTO): string {
-  return timeLabelFormatter.format(new Date(event.start))
+  return eventTimeRangeLabel(event.start, event.end)
 }
 
 export function DayView({ focusDate, events, profiles, onSlotClick, onEventClick }: DayViewProps) {
@@ -61,22 +50,7 @@ export function DayView({ focusDate, events, profiles, onSlotClick, onEventClick
   const dayEvents = events.filter((event) => eventOverlapsRange(event, dayStart, dayEnd))
   const allDayEvents = dayEvents.filter((event) => event.allDay)
   const timedEvents = dayEvents.filter((event) => !event.allDay)
-
-  const eventsByHour = new Map<number, CalendarEventDTO[]>()
-  for (const event of timedEvents) {
-    const eventStart = new Date(event.start)
-    if (!isSameLocalDay(eventStart, dayStart)) {
-      continue
-    }
-
-    const hour = eventStart.getHours()
-    const list = eventsByHour.get(hour)
-    if (list) {
-      list.push(event)
-    } else {
-      eventsByHour.set(hour, [event])
-    }
-  }
+  const laidOutTimedEvents = layoutTimedEventsForDay(timedEvents, dayStart)
 
   return (
     <section className="calendar-day" aria-label="Day view">
@@ -90,6 +64,8 @@ export function DayView({ focusDate, events, profiles, onSlotClick, onEventClick
                 title={event.title}
                 color={resolveEventColor(event, profilesById, event.assignees)}
                 countdown={event.countdownEnabled}
+                start={event.start}
+                end={event.end}
                 onClick={() => onEventClick(event.id)}
               />
             ))
@@ -110,7 +86,6 @@ export function DayView({ focusDate, events, profiles, onSlotClick, onEventClick
           const slotStart = startOfHour(dayStart, hour)
           const slotEnd = new Date(slotStart)
           slotEnd.setHours(slotEnd.getHours() + 1)
-          const slotEvents = eventsByHour.get(hour) ?? []
 
           return (
             <div key={hour} className="calendar-day__row">
@@ -136,32 +111,41 @@ export function DayView({ focusDate, events, profiles, onSlotClick, onEventClick
                     })
                   }
                 }}
-              >
-                <div className="calendar-day__slot-events">
-                  {slotEvents.map((event) => (
-                    <div
-                      key={event.id}
-                      onClick={(clickEvent) => {
-                        clickEvent.stopPropagation()
-                      }}
-                      onKeyDown={(keyboardEvent) => {
-                        keyboardEvent.stopPropagation()
-                      }}
-                    >
-                      <EventChip
-                        title={event.title}
-                        timeLabel={getTimeLabel(event)}
-                        color={resolveEventColor(event, profilesById, event.assignees)}
-                        countdown={event.countdownEnabled}
-                        onClick={() => onEventClick(event.id)}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
+              />
             </div>
           )
         })}
+
+        <div className="calendar-day__timed-layer" aria-hidden={laidOutTimedEvents.length === 0}>
+          {laidOutTimedEvents.map(({ event, topPct, heightPct, column, columnCount }) => (
+            <div
+              key={event.id}
+              className="calendar-day__timed-event"
+              style={{
+                top: `${topPct}%`,
+                height: `${heightPct}%`,
+                left: `${(column / columnCount) * 100}%`,
+                width: `${(1 / columnCount) * 100}%`,
+              }}
+              onClick={(clickEvent) => {
+                clickEvent.stopPropagation()
+              }}
+              onKeyDown={(keyboardEvent) => {
+                keyboardEvent.stopPropagation()
+              }}
+            >
+              <EventChip
+                title={event.title}
+                timeLabel={getTimeLabel(event)}
+                color={resolveEventColor(event, profilesById, event.assignees)}
+                countdown={event.countdownEnabled}
+                start={event.start}
+                end={event.end}
+                onClick={() => onEventClick(event.id)}
+              />
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   )

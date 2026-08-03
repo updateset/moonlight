@@ -25,6 +25,8 @@ import { PlannedMeals } from './collections/PlannedMeals'
 import { Rewards } from './collections/Rewards'
 import { Albums } from './collections/Albums'
 import { onboardEndpoint } from './endpoints/onboard'
+import { sendDueNotificationsTask } from './jobs/sendDueNotifications'
+import { syncGoogleCalendarTask } from './jobs/syncGoogleCalendar'
 import { skylightIoPlugin } from './plugins/skylight-io'
 
 const filename = fileURLToPath(import.meta.url)
@@ -74,4 +76,18 @@ export default buildConfig({
   sharp,
   endpoints: [onboardEndpoint],
   plugins: [skylightIoPlugin()],
+  jobs: {
+    // Required for autoRun cron initialization (see getPayload({ cron: true })).
+    access: {
+      run: () => true,
+    },
+    tasks: [syncGoogleCalendarTask, sendDueNotificationsTask],
+    autoRun: [
+      {
+        cron: '* * * * *',
+        queue: 'default',
+        limit: 50,
+      },
+    ],
+  },
 })

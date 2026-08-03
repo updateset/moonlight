@@ -9,6 +9,14 @@ import { getMonthWindow, startOfWeekSunday } from '@/lib/calendar/range'
 import type { CalendarEventDTO, CalendarProfileDTO } from '@/lib/calendar/types'
 import { requireOnboarded } from '@/lib/auth/session'
 import { dateKeyFromStored, toDateKey } from '@/lib/tasks/occurrence'
+import { mapListItemToDTO } from '@/lib/lists/listItemWrite'
+import { mapListToDTO } from '@/lib/lists/listWrite'
+import {
+  mapMealPlanToDTO,
+  mapMealSlotToDTO,
+  mapPlannedMealToDTO,
+} from '@/lib/meals/mealWrite'
+import { mapRecipeToDTO } from '@/lib/meals/recipeWrite'
 import { mapRewardToDTO } from '@/lib/rewards/rewardWrite'
 import { mapTaskToDTO } from '@/lib/tasks/taskWrite'
 import type { TaskCompletionDTO, TaskDTO } from '@/lib/tasks/types'
@@ -90,6 +98,72 @@ export default async function HomePage() {
     user,
     overrideAccess: false,
   })
+  const { docs: listDocs } = await payload.find({
+    collection: 'lists',
+    where: {
+      household: { equals: household.id },
+    },
+    depth: 0,
+    limit: 100,
+    sort: 'name',
+    user,
+    overrideAccess: false,
+  })
+  const { docs: listItemDocs } = await payload.find({
+    collection: 'list-items',
+    where: {
+      household: { equals: household.id },
+    },
+    depth: 0,
+    limit: 1000,
+    sort: 'createdAt',
+    user,
+    overrideAccess: false,
+  })
+  const { docs: recipeDocs } = await payload.find({
+    collection: 'recipes',
+    where: {
+      household: { equals: household.id },
+    },
+    depth: 0,
+    limit: 200,
+    sort: 'title',
+    user,
+    overrideAccess: false,
+  })
+  const { docs: mealPlanDocs } = await payload.find({
+    collection: 'meal-plans',
+    where: {
+      household: { equals: household.id },
+    },
+    depth: 0,
+    limit: 52,
+    sort: '-weekStart',
+    user,
+    overrideAccess: false,
+  })
+  const { docs: mealSlotDocs } = await payload.find({
+    collection: 'meal-slots',
+    where: {
+      household: { equals: household.id },
+    },
+    depth: 0,
+    limit: 500,
+    sort: 'date',
+    user,
+    overrideAccess: false,
+  })
+  const { docs: plannedMealDocs } = await payload.find({
+    collection: 'planned-meals',
+    where: {
+      household: { equals: household.id },
+    },
+    depth: 0,
+    limit: 500,
+    sort: 'createdAt',
+    user,
+    overrideAccess: false,
+  })
 
   const profileRows: CalendarProfileDTO[] = profiles.map((profile) => ({
     id: String(profile.id),
@@ -97,6 +171,13 @@ export default async function HomePage() {
     color: profile.color ?? null,
     emoji: profile.emoji ?? null,
     starBalance: profile.starBalance ?? 0,
+    workSchedule: (profile.workSchedule ?? [])
+      .filter((entry) => entry?.day && entry?.startTime && entry?.endTime)
+      .map((entry) => ({
+        day: String(entry.day),
+        startTime: String(entry.startTime),
+        endTime: String(entry.endTime),
+      })),
   }))
 
   const eventRows: CalendarEventDTO[] = events.map((event) => ({
@@ -112,19 +193,25 @@ export default async function HomePage() {
       typeof assignee === 'string' ? assignee : String(assignee.id),
     ),
     countdownEnabled: event.countdownEnabled ?? false,
+    notifyEnabled: event.notifyEnabled ?? false,
+    notifyMinutesBefore: event.notifyMinutesBefore ?? 15,
+    kind: 'event' as const,
   }))
   const taskRows: TaskDTO[] = tasks.map(mapTaskToDTO)
   const completionRows: TaskCompletionDTO[] = completions.map((completion) => ({
     id: completion.id,
     taskId: typeof completion.task === 'string' ? completion.task : completion.task.id,
-    profileId:
-      typeof completion.profile === 'string'
-        ? completion.profile
-        : completion.profile.id,
+    profileId: typeof completion.profile === 'string' ? completion.profile : completion.profile.id,
     date: dateKeyFromStored(completion.date),
     status: completion.status,
   }))
   const rewardRows = rewardDocs.map(mapRewardToDTO)
+  const listRows = listDocs.map(mapListToDTO)
+  const listItemRows = listItemDocs.map(mapListItemToDTO)
+  const recipeRows = recipeDocs.map(mapRecipeToDTO)
+  const mealPlanRows = mealPlanDocs.map(mapMealPlanToDTO)
+  const mealSlotRows = mealSlotDocs.map(mapMealSlotToDTO)
+  const plannedMealRows = plannedMealDocs.map(mapPlannedMealToDTO)
   const isOwner = role === 'owner'
 
   return (
@@ -134,6 +221,12 @@ export default async function HomePage() {
         initialEvents={eventRows}
         initialTasks={taskRows}
         initialCompletions={completionRows}
+        initialLists={listRows}
+        initialListItems={listItemRows}
+        initialRecipes={recipeRows}
+        initialMealPlans={mealPlanRows}
+        initialMealSlots={mealSlotRows}
+        initialPlannedMeals={plannedMealRows}
         initialRewards={rewardRows}
         isOwner={isOwner}
       />

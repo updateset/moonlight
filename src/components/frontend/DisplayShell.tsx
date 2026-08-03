@@ -18,7 +18,7 @@ export function DisplayShell({
   isOwner = false,
   children,
 }: DisplayShellProps) {
-  const title = householdName?.trim() || 'Skylight'
+  const title = householdName?.trim() || 'Moonlight'
   const dateLabel = new Intl.DateTimeFormat('en-US', {
     day: 'numeric',
     month: 'long',

@@ -21,6 +21,8 @@ export type TaskWriteInput = {
   timeOfDay?: TimeOfDay | null
   habitTracking?: boolean
   starValue?: number
+  notifyEnabled?: boolean
+  notifyMinutesBefore?: number
 }
 
 function normalizeColor(rawColor: string): (typeof COLOR_OPTIONS)[number] {
@@ -58,6 +60,13 @@ export function validateTaskWrite(input: TaskWriteInput): string | null {
     return 'Recurrence interval must be at least 1.'
   }
 
+  if (
+    input.notifyMinutesBefore != null &&
+    (typeof input.notifyMinutesBefore !== 'number' || input.notifyMinutesBefore < 0)
+  ) {
+    return 'Notify minutes must be 0 or greater.'
+  }
+
   return null
 }
 
@@ -86,6 +95,8 @@ export function mapTaskToDTO(doc: Task): TaskDTO {
     timeOfDay: doc.timeOfDay ?? null,
     habitTracking: doc.habitTracking ?? false,
     starValue: doc.starValue ?? 0,
+    notifyEnabled: doc.notifyEnabled ?? false,
+    notifyMinutesBefore: doc.notifyMinutesBefore ?? 15,
     createdAt: doc.createdAt,
   }
 }
@@ -121,6 +132,8 @@ function buildTaskData(input: TaskWriteInput, householdId: string) {
     timeOfDay: input.timeOfDay ?? null,
     habitTracking: input.habitTracking ?? false,
     starValue: input.starValue ?? 0,
+    notifyEnabled: input.notifyEnabled ?? false,
+    notifyMinutesBefore: input.notifyMinutesBefore ?? 15,
   }
 }
 

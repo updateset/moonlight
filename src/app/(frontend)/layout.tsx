@@ -2,8 +2,8 @@ import React from 'react'
 import './styles.css'
 
 export const metadata = {
-  description: 'Skylight family calendar',
-  title: 'Skylight',
+  description: 'Moonlight family calendar',
+  title: 'Moonlight',
 }
 
 export default async function RootLayout(props: { children: React.ReactNode }) {

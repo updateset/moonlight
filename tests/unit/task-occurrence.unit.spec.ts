@@ -10,7 +10,6 @@ import type { TaskDTO } from '@/lib/tasks/types'
 function makeTask(overrides: Partial<TaskDTO> & Pick<TaskDTO, 'kind'>): TaskDTO {
   return {
     id: 'task-1',
-    kind: overrides.kind,
     title: 'Test task',
     emoji: null,
     description: null,
@@ -22,6 +21,8 @@ function makeTask(overrides: Partial<TaskDTO> & Pick<TaskDTO, 'kind'>): TaskDTO 
     timeOfDay: null,
     habitTracking: false,
     starValue: 0,
+    notifyEnabled: false,
+    notifyMinutesBefore: 15,
     createdAt: '2026-08-01T10:00:00.000Z',
     ...overrides,
   }

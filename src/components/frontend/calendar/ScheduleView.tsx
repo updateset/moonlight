@@ -62,6 +62,8 @@ export function ScheduleView({ events, profiles, onEventClick }: ScheduleViewPro
                 timeLabel={event.allDay ? undefined : eventTimeLabel(event.start, false)}
                 color={resolveEventColor(event, profilesById, event.assignees)}
                 countdown={event.countdownEnabled}
+                start={event.start}
+                end={event.end}
               />
             </button>
           </li>

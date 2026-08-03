@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { authenticated, householdContentAccess } from '../access/householdAccess'
 import { householdField } from '../fields/household'
+import { withRelatedTabs } from '../fields/withRelatedTabs'
 import { householdCreateGuard } from '../hooks/householdCreateGuard'
 
 function relationId(value: unknown): string | undefined {
@@ -49,83 +50,85 @@ export const Devices: CollectionConfig = {
       },
     ],
   },
-  fields: [
-    householdField(),
-    {
-      name: 'name',
-      type: 'text',
-      required: true,
-    },
-    {
-      name: 'uniqueEmail',
-      type: 'email',
-      unique: true,
-      index: true,
-    },
-    {
-      name: 'timezone',
-      type: 'text',
-    },
-    {
-      name: 'location',
-      type: 'text',
-      admin: {
-        description: 'Used for weather forecasts.',
+  fields: withRelatedTabs({
+    details: [
+      householdField(),
+      {
+        name: 'name',
+        type: 'text',
+        required: true,
       },
-    },
-    {
-      name: 'sleepTime',
-      type: 'text',
-      admin: {
-        description: 'Local time when the display sleeps (e.g. 21:00).',
+      {
+        name: 'uniqueEmail',
+        type: 'email',
+        unique: true,
+        index: true,
       },
-    },
-    {
-      name: 'wakeTime',
-      type: 'text',
-      admin: {
-        description: 'Local time when the display wakes (e.g. 07:00).',
+      {
+        name: 'timezone',
+        type: 'text',
       },
-    },
-    {
-      name: 'parentalLock',
-      type: 'checkbox',
-      defaultValue: false,
-    },
-    {
-      name: 'screensaver',
-      type: 'group',
-      fields: [
-        {
-          name: 'enabled',
-          type: 'checkbox',
-          defaultValue: false,
+      {
+        name: 'location',
+        type: 'text',
+        admin: {
+          description: 'Used for weather forecasts.',
         },
-        {
-          name: 'idleMinutes',
-          type: 'number',
-          min: 1,
-          max: 10,
-          defaultValue: 5,
+      },
+      {
+        name: 'sleepTime',
+        type: 'text',
+        admin: {
+          description: 'Local time when the display sleeps (e.g. 21:00).',
         },
-        {
-          name: 'albums',
-          type: 'relationship',
-          relationTo: 'albums',
-          hasMany: true,
-          filterOptions: ({ data }) => {
-            const householdId =
-              typeof data?.household === 'string'
-                ? data.household
-                : data?.household && typeof data.household === 'object' && 'id' in data.household
-                  ? data.household.id
-                  : undefined
-
-            if (!householdId) return true
-            return { household: { equals: householdId } }
+      },
+      {
+        name: 'wakeTime',
+        type: 'text',
+        admin: {
+          description: 'Local time when the display wakes (e.g. 07:00).',
+        },
+      },
+      {
+        name: 'parentalLock',
+        type: 'checkbox',
+        defaultValue: false,
+      },
+      {
+        name: 'screensaver',
+        type: 'group',
+        fields: [
+          {
+            name: 'enabled',
+            type: 'checkbox',
+            defaultValue: false,
           },
-        },
-      ],
-    },
-  ],
+          {
+            name: 'idleMinutes',
+            type: 'number',
+            min: 1,
+            max: 10,
+            defaultValue: 5,
+          },
+          {
+            name: 'albums',
+            type: 'relationship',
+            relationTo: 'albums',
+            hasMany: true,
+            filterOptions: ({ data }) => {
+              const householdId =
+                typeof data?.household === 'string'
+                  ? data.household
+                  : data?.household && typeof data.household === 'object' && 'id' in data.household
+                    ? data.household.id
+                    : undefined
+
+              if (!householdId) return true
+              return { household: { equals: householdId } }
+            },
+          },
+        ],
+      },
+    ],
+  }),
 }

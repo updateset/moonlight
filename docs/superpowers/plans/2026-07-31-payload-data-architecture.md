@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Register the full Household-scoped Payload schema from the approved design so the Skylight calendar web app can store tenancy, calendar, tasks, lists, meals, rewards, media, and I/O job stubs.
+**Goal:** Register the full Household-scoped Payload schema from the approved design so the Moonlight calendar web app can store tenancy, calendar, tasks, lists, meals, rewards, media, and I/O job stubs.
 
 **Architecture:** First-class collections with required `household` FKs; shared field factories and access helpers; one device per household; stub `skylight-io` plugin registering `io-jobs` only (no live connectors).
 

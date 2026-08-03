@@ -51,22 +51,24 @@ export function TaskRow({ task, dateKey, profileId, status, onEdit, onSetStatus 
       </div>
 
       <div className="task-row__actions">
-        <button
-          type="button"
-          className="task-row__action task-row__action--complete"
-          onClick={() => onSetStatus('complete')}
-          disabled={status === 'complete'}
-        >
-          Complete
-        </button>
-        <button
-          type="button"
-          className="task-row__action task-row__action--skip"
-          onClick={() => onSetStatus('skipped')}
-          disabled={status === 'skipped'}
-        >
-          Skip
-        </button>
+        {status !== 'complete' ? (
+          <button
+            type="button"
+            className="task-row__action task-row__action--complete"
+            onClick={() => onSetStatus('complete')}
+          >
+            Complete
+          </button>
+        ) : null}
+        {status === 'incomplete' ? (
+          <button
+            type="button"
+            className="task-row__action task-row__action--skip"
+            onClick={() => onSetStatus('skipped')}
+          >
+            Skip
+          </button>
+        ) : null}
         {status !== 'incomplete' ? (
           <button
             type="button"

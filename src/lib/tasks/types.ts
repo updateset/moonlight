@@ -20,6 +20,8 @@ export type TaskDTO = {
   timeOfDay: TimeOfDay | null
   habitTracking: boolean
   starValue: number
+  notifyEnabled: boolean
+  notifyMinutesBefore: number
   createdAt: string
 }
 

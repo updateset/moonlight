@@ -84,6 +84,8 @@ function getDefaultTaskDraft(focusDate: Date): TaskDraft {
     timeOfDay: '',
     habitTracking: false,
     starValue: 1,
+    notifyEnabled: false,
+    notifyMinutesBefore: 15,
   }
 }
 
@@ -103,6 +105,8 @@ function taskToDraft(task: TaskDTO): TaskDraft {
     timeOfDay: task.timeOfDay ?? '',
     habitTracking: task.habitTracking,
     starValue: task.starValue,
+    notifyEnabled: task.notifyEnabled,
+    notifyMinutesBefore: task.notifyMinutesBefore,
   }
 }
 

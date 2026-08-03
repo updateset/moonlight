@@ -18,7 +18,7 @@ export default async function InvitePage({ params }: InvitePageProps) {
   const nextQuery = `?${new URLSearchParams({ next: nextPath }).toString()}`
 
   return (
-    <DisplayShell householdName="Skylight" profiles={[]}>
+    <DisplayShell householdName="Moonlight" profiles={[]}>
       <div className="auth-stage">
         {sessionUser ? (
           <InviteAccept token={token} />

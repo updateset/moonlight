@@ -13,7 +13,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const nextPath = (await searchParams)?.next ?? null
 
   return (
-    <DisplayShell householdName="Skylight" profiles={[]}>
+    <DisplayShell householdName="Moonlight" profiles={[]}>
       <div className="auth-stage">
         <AuthForm mode="login" nextPath={nextPath} />
       </div>

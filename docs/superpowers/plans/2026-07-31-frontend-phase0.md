@@ -641,7 +641,7 @@ export async function runOnboard({
     data: {
       household: household.id,
       name: `${name} Calendar`,
-      uniqueEmail: `${emailLocal}@import.skylight.local`,
+      uniqueEmail: `${emailLocal}@import.moonlight.local`,
       timezone: 'America/New_York',
     },
     overrideAccess: true,
@@ -799,7 +799,7 @@ rtk git commit -m "feat: add frontend session and household helpers"
 `ProfileChip.tsx` — colored chip with optional emoji + name.  
 `EmptyCalendarStage.tsx` — full-bleed placeholder with “No events yet”.
 
-Replace layout metadata title to `Skylight` and wrap children in `DisplayShell` only when appropriate — **auth pages should still use the shell chrome but may pass empty household**. Simplest Phase 0 approach: layout always renders shell frame; pages fill the stage.
+Replace layout metadata title to `Moonlight` and wrap children in `DisplayShell` only when appropriate — **auth pages should still use the shell chrome but may pass empty household**. Simplest Phase 0 approach: layout always renders shell frame; pages fill the stage.
 
 Update `styles.css`: landscape-friendly frame, soft atmospheric background (not flat white), large stage area, no card grid dashboard. Avoid purple/cream-terracotta AI clichés per project design rules.
 

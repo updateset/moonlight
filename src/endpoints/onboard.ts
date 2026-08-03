@@ -96,7 +96,7 @@ export async function runOnboard({
     data: {
       household: household.id,
       name: `${trimmedName} Calendar`,
-      uniqueEmail: `${emailLocal}@import.skylight.local`,
+      uniqueEmail: `${emailLocal}@import.moonlight.local`,
       timezone: 'America/New_York',
     },
     overrideAccess: true,

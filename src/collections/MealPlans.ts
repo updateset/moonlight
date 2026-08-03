@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { authenticated, householdContentAccess } from '../access/householdAccess'
 import { householdField } from '../fields/household'
+import { withRelatedTabs } from '../fields/withRelatedTabs'
 import { householdCreateGuard } from '../hooks/householdCreateGuard'
 
 export const MealPlans: CollectionConfig = {
@@ -19,15 +20,26 @@ export const MealPlans: CollectionConfig = {
   hooks: {
     beforeChange: [householdCreateGuard],
   },
-  fields: [
-    householdField(),
-    {
-      name: 'weekStart',
-      type: 'date',
-      required: true,
-      admin: {
-        date: { pickerAppearance: 'dayOnly' },
+  fields: withRelatedTabs({
+    details: [
+      householdField(),
+      {
+        name: 'weekStart',
+        type: 'date',
+        required: true,
+        admin: {
+          date: { pickerAppearance: 'dayOnly' },
+        },
       },
-    },
-  ],
+    ],
+    related: [
+      {
+        label: 'Meal Slots',
+        name: 'relatedMealSlots',
+        collection: 'meal-slots',
+        on: 'mealPlan',
+        defaultColumns: ['date', 'mealType', 'updatedAt'],
+      },
+    ],
+  }),
 }

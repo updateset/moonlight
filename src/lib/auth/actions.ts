@@ -10,6 +10,8 @@ import { getPayload } from 'payload'
 
 import { runOnboard } from '@/endpoints/onboard'
 import { COLOR_OPTIONS } from '@/fields/color'
+import { parseTimeHm } from '@/lib/calendar/expandWorkSchedule'
+import { validateRemoveMembership, validateRevokeInvite } from '@/lib/auth/membershipGuards'
 import { getActiveHousehold, getSessionUser } from '@/lib/auth/session'
 import type { User } from '@/payload-types'
 
@@ -367,6 +369,40 @@ export async function updateProfileAction(
 
   const color = normalizeColor(String(formData.get('color') ?? ''))
   const emoji = String(formData.get('emoji') ?? '').trim()
+  const ntfyEnabled = formData.get('ntfyEnabled') === 'true'
+  const ntfyServerUrl =
+    String(formData.get('ntfyServerUrl') ?? '').trim() || 'https://ntfy.sh'
+  const ntfyTopic = String(formData.get('ntfyTopic') ?? '').trim()
+  const ntfyAccessToken = String(formData.get('ntfyAccessToken') ?? '').trim()
+
+  if (ntfyEnabled && !ntfyTopic) {
+    return { error: 'Topic is required when ntfy notifications are enabled.' }
+  }
+
+  const workSchedule: {
+    day: '0' | '1' | '2' | '3' | '4' | '5' | '6'
+    startTime: string
+    endTime: string
+  }[] = []
+  for (let day = 0; day <= 6; day++) {
+    if (formData.get(`workDay-${day}`) !== 'true') continue
+    const startTime = String(formData.get(`workStart-${day}`) ?? '').trim()
+    const endTime = String(formData.get(`workEnd-${day}`) ?? '').trim()
+    const startHm = parseTimeHm(startTime)
+    const endHm = parseTimeHm(endTime)
+    if (!startHm || !endHm) {
+      return { error: `Invalid work times for day ${day}. Use HH:mm.` }
+    }
+    if (endHm.hours * 60 + endHm.minutes <= startHm.hours * 60 + startHm.minutes) {
+      return { error: 'Work end time must be after start time.' }
+    }
+    const pad = (n: number) => String(n).padStart(2, '0')
+    workSchedule.push({
+      day: String(day) as '0' | '1' | '2' | '3' | '4' | '5' | '6',
+      startTime: `${pad(startHm.hours)}:${pad(startHm.minutes)}`,
+      endTime: `${pad(endHm.hours)}:${pad(endHm.minutes)}`,
+    })
+  }
 
   try {
     const payload = await getPayload({ config })
@@ -377,6 +413,13 @@ export async function updateProfileAction(
         name,
         color,
         emoji: emoji || null,
+        ntfy: {
+          enabled: ntfyEnabled,
+          serverUrl: ntfyServerUrl,
+          topic: ntfyTopic || null,
+          accessToken: ntfyAccessToken || null,
+        },
+        workSchedule,
       },
       user,
       overrideAccess: false,
@@ -523,4 +566,122 @@ export async function acceptInviteAction(
 
     return { error: messageFromError(error, 'Unable to accept invite right now.') }
   }
+}
+
+export async function revokeInviteAction(
+  membershipId: string,
+): Promise<MembersActionResult | void> {
+  const user = await getSessionUser()
+  if (!user) {
+    redirect('/login')
+  }
+
+  const active = await getActiveHousehold(user)
+  if (!active) {
+    redirect('/register')
+  }
+
+  const id = membershipId.trim()
+  if (!id) {
+    return { error: 'Member not found.' }
+  }
+
+  try {
+    const payload = await getPayload({ config })
+    const membership = await payload.findByID({
+      collection: 'memberships',
+      id,
+      depth: 0,
+      user,
+      overrideAccess: false,
+    })
+
+    const guardError = validateRevokeInvite({
+      actorRole: active.role,
+      targetMembership: membership,
+      activeHouseholdId: active.household.id,
+    })
+    if (guardError) {
+      return { error: guardError }
+    }
+
+    await payload.delete({
+      collection: 'memberships',
+      id,
+      user,
+      overrideAccess: false,
+    })
+  } catch (error) {
+    return { error: messageFromError(error, 'Unable to revoke invite.') }
+  }
+
+  revalidatePath('/')
+  revalidatePath('/settings/members')
+}
+
+export async function removeMemberAction(
+  membershipId: string,
+): Promise<MembersActionResult | void> {
+  const user = await getSessionUser()
+  if (!user) {
+    redirect('/login')
+  }
+
+  const active = await getActiveHousehold(user)
+  if (!active) {
+    redirect('/register')
+  }
+
+  const id = membershipId.trim()
+  if (!id) {
+    return { error: 'Member not found.' }
+  }
+
+  try {
+    const payload = await getPayload({ config })
+    const membership = await payload.findByID({
+      collection: 'memberships',
+      id,
+      depth: 0,
+      user,
+      overrideAccess: false,
+    })
+
+    const ownersResult = await payload.find({
+      collection: 'memberships',
+      where: {
+        and: [
+          { household: { equals: active.household.id } },
+          { inviteStatus: { equals: 'accepted' } },
+          { role: { equals: 'owner' } },
+        ],
+      },
+      depth: 0,
+      limit: 1,
+      user,
+      overrideAccess: false,
+    })
+
+    const guardError = validateRemoveMembership({
+      actorRole: active.role,
+      targetMembership: membership,
+      activeHouseholdId: active.household.id,
+      ownerCount: ownersResult.totalDocs,
+    })
+    if (guardError) {
+      return { error: guardError }
+    }
+
+    await payload.delete({
+      collection: 'memberships',
+      id,
+      user,
+      overrideAccess: false,
+    })
+  } catch (error) {
+    return { error: messageFromError(error, 'Unable to remove member.') }
+  }
+
+  revalidatePath('/')
+  revalidatePath('/settings/members')
 }

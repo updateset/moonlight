@@ -29,7 +29,7 @@ export function InviteAccept({ token }: InviteAcceptProps) {
         <h2>Join household</h2>
       </div>
       <p className="invite-accept__copy">
-        Accept this invitation to join the shared Skylight calendar.
+        Accept this invitation to join the shared Moonlight calendar.
       </p>
       <form action={formAction} className="auth-form">
         {state.error ? <p className="auth-form__error">{state.error}</p> : null}
